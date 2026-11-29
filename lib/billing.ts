@@ -8,13 +8,14 @@ import { notifyInvoiceDunning, notifyInvoiceIssued } from './invoice-mail'
 //   매월 1일 발행 · 5일 납부 · 10일까지 유예. 1년 결제는 시작 월부터 12개월마다 한 번(11개월 값)
 //   항목: 요금제 이용료(베타 반값) · 추가 매체 · 지난달 AI 추가 사용(100회마다) · 세팅비(처음 한 번)
 
-export type BillingChild = { outlet_id: string; name: string; over_count: number; plan?: string | null; press_addon?: boolean; press_addon_since?: string | null }
+export type BillingChild = { outlet_id: string; name: string; over_count: number; plan?: string | null; press_addon?: boolean; press_addon_since?: string | null; press_addon_free_through?: string | null }
 export type BillingTarget = {
   outlet_id: string
   name: string
   plan: string | null
   press_addon?: boolean // 보도자료 메일 자동 수신 부가 서비스 (press-email-addon.sql)
   press_addon_since?: string | null // 부가 서비스를 켠 날 'YYYY-MM-DD' (켠 달의 남은 일수는 일할로 다음 청구서에)
+  press_addon_free_through?: string | null // 부가 서비스 무료 제공의 마지막 청구 월 'YYYY-MM' (이 월 청구서까지 부가 서비스 금액만큼 할인 줄이 붙는다)
   cycle: 'monthly' | 'annual'
   beta: boolean
   start_month: string | null
@@ -98,15 +99,20 @@ export function billingItems(t: BillingTarget, month: string) {
 
   // 부가 서비스: 보도자료 메일 자동 수신 (켜 둔 매체마다 매월. 1년 결제 고객사도 매월 따로 청구한다. 프리미엄·엔터프라이즈는 요금제에 포함이라 청구하지 않는다)
   //   켠 달은 켠 날부터 말일까지 일할로 계산해 다음 달 청구서에 함께 넣는다
-  ;[{ name: t.name, plan: t.plan, on: t.press_addon, since: t.press_addon_since }, ...t.children.map((c) => ({ name: c.name, plan: c.plan ?? null, on: c.press_addon, since: c.press_addon_since }))].forEach((o, i) => {
+  //   무료로 약속한 기간(press_addon_free_through, 청구 월 기준)에는 정가 줄은 그대로 두고 같은 금액의 할인 줄(마이너스)을 붙인다 (고객이 얼마를 무료로 받았는지 바로 보이게)
+  ;[{ name: t.name, plan: t.plan, on: t.press_addon, since: t.press_addon_since, free: t.press_addon_free_through }, ...t.children.map((c) => ({ name: c.name, plan: c.plan ?? null, on: c.press_addon, since: c.press_addon_since, free: c.press_addon_free_through }))].forEach((o, i) => {
     if (!o.on || pressMailIncluded(o.plan)) return
     const who = i === 0 ? '' : ` · ${o.name}`
+    const isFree = !!o.free && month <= o.free
     if (o.since && o.since.slice(0, 7) === label2ym(m - 1)) {
       const days = new Date(Number(o.since.slice(0, 4)), Number(o.since.slice(5, 7)), 0).getDate()
       const used = days - Number(o.since.slice(8, 10)) + 1
-      items.push({ name: `부가 서비스 · 보도자료 메일 자동 수신${who} (${prev} ${o.since.slice(8, 10).replace(/^0/, '')}일~말일 ${used}일, 일할)`, qty: 1, unit_price: Math.round((PRESS_MAIL_ADDON_FEE * used) / days) })
+      const part = Math.round((PRESS_MAIL_ADDON_FEE * used) / days)
+      items.push({ name: `부가 서비스 · 보도자료 메일 자동 수신${who} (${prev} ${o.since.slice(8, 10).replace(/^0/, '')}일~말일 ${used}일, 일할)`, qty: 1, unit_price: part })
+      if (isFree) items.push({ name: `부가 서비스 무료 제공 할인${who} (${prev} 일할분)`, qty: 1, unit_price: -part })
     }
     items.push({ name: `부가 서비스 · 보도자료 메일 자동 수신${who} (${label(m)})`, qty: 1, unit_price: PRESS_MAIL_ADDON_FEE })
+    if (isFree) items.push({ name: `부가 서비스 무료 제공 할인${who} (${o.free!.slice(0, 4)}년 ${Number(o.free!.slice(5, 7))}월 청구분까지)`, qty: 1, unit_price: -PRESS_MAIL_ADDON_FEE })
   })
 
   // 지난달 AI 추가 사용 (한도를 넘겨 쓴 횟수, 100회마다). 본 매체와 추가 매체가 넘긴 횟수를 합쳐 한 번에 센다
