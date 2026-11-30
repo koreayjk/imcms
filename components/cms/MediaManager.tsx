@@ -10,14 +10,15 @@ export type FileRow = { bucket: string; name: string; size: number; at: string; 
 
 const fmtDate = (iso: string, lang: 'ko' | 'en') => new Date(iso).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })
 
-export default function MediaManager({ outletId, files, showOwner, kind, total }: { outletId: string; files: FileRow[]; showOwner: boolean; kind: 'photo' | 'video'; total: number }) {
+export default function MediaManager({ outletId, files, showOwner, kind, total, unused, unusedHref, autoPick }: { outletId: string; files: FileRow[]; showOwner: boolean; kind: 'photo' | 'video'; total: number; unused: boolean; unusedHref: string; autoPick: boolean }) {
   const router = useRouter()
   const t = useT()
   const lang = useCmsLang()
-  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const free = files.filter((f) => !f.inUse)
+  // "쓰지 않는 파일 모두 고르기"로 들어오면(autoPick) 쓰이지 않는 파일만 보이는 화면에서 전부 골라 둔다
+  const [picked, setPicked] = useState<Set<string>>(() => new Set(autoPick ? free.map((f) => f.name) : []))
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [pending, start] = useTransition()
-  const free = files.filter((f) => !f.inUse)
   const toggle = (name: string) => setPicked((s) => { const n = new Set(s); if (n.has(name)) n.delete(name); else n.add(name); return n })
   const pickedSize = files.filter((f) => picked.has(f.name)).reduce((a, f) => a + f.size, 0)
 
@@ -38,13 +39,15 @@ export default function MediaManager({ outletId, files, showOwner, kind, total }
   }
 
   if (!files.length) {
-    return <p className="mt-6 rounded-lg border border-line bg-white px-5 py-10 text-center text-[14px] text-muted">{kind === 'video' ? t('영상이 없습니다.', 'No videos.') : t('사진이 없습니다.', 'No photos.')}</p>
+    return <p className="mt-6 rounded-lg border border-line bg-white px-5 py-10 text-center text-[14px] text-muted">{unused ? (kind === 'video' ? t('쓰이지 않는 영상이 없습니다.', 'There are no unused videos.') : t('쓰이지 않는 사진이 없습니다.', 'There are no unused photos.')) : kind === 'video' ? t('영상이 없습니다.', 'No videos.') : t('사진이 없습니다.', 'No photos.')}</p>
   }
 
   return (
     <div className="mt-4">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
-        <button type="button" onClick={() => setPicked(new Set(free.map((f) => f.name)))} disabled={!free.length || pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{t('이 쪽에서 쓰지 않는 파일 모두 고르기', 'Select all unused files on this page')}</button>
+        {unused
+          ? <button type="button" onClick={() => setPicked(new Set(free.map((f) => f.name)))} disabled={!free.length || pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{t('이 쪽 파일 모두 고르기', 'Select all files on this page')}</button>
+          : <button type="button" onClick={() => router.push(unusedHref)} disabled={pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{t('쓰지 않는 파일만 보고 모두 고르기', 'Show only unused files and select all')}</button>}
         {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="rounded border border-line bg-white px-3 py-1.5">{t('선택 해제', 'Clear selection')}</button>}
         <button type="button" onClick={remove} disabled={!picked.size || pending} className="rounded bg-danger px-3.5 py-1.5 font-semibold text-white disabled:opacity-40">
           {pending ? t('지우는 중…', 'Deleting…') : lang === 'en' ? `Delete ${picked.size} selected${picked.size ? ` (${formatBytes(pickedSize)})` : ''}` : `선택한 ${picked.size}개 지우기${picked.size ? ` (${formatBytes(pickedSize)})` : ''}`}

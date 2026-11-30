@@ -3,10 +3,11 @@ import { getCmsContext } from '@/lib/cms'
 import { getT } from '@/lib/cms-t'
 import { storageLimitBytes, formatBytes } from '@/lib/storage-quota'
 import MediaManager, { type FileRow } from '@/components/cms/MediaManager'
+import MediaAutoDelete from '@/components/cms/MediaAutoDelete'
 
 const PAGE_SIZE = 40
 
-type Props = { searchParams: Promise<{ kind?: string; owner?: string; unused?: string; page?: string }> }
+type Props = { searchParams: Promise<{ kind?: string; owner?: string; unused?: string; pick?: string; page?: string }> }
 
 export default async function MediaPage(props: Props) {
   const sp = await props.searchParams
@@ -15,6 +16,7 @@ export default async function MediaPage(props: Props) {
   const kind = sp.kind === 'video' ? 'video' : 'photo'
   const owner = isEditorPlus && /^[0-9a-f-]{36}$/.test(sp.owner ?? '') ? sp.owner! : null
   const unused = sp.unused === '1'
+  const autoPick = unused && sp.pick === '1'
   const page = Math.max(1, Number(sp.page) || 1)
 
   if (!outletId) {
@@ -24,7 +26,7 @@ export default async function MediaPage(props: Props) {
   const [filesRes, usageRes, outletRes, membersRes] = await Promise.all([
     supabase.rpc('outlet_files', { o: outletId, p_kind: kind, p_owner: owner, p_unused: unused, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE }),
     supabase.rpc('outlet_storage_bytes', { o: outletId }),
-    supabase.from('outlets').select('plan').eq('id', outletId).maybeSingle(),
+    supabase.from('outlets').select('plan, media_auto_delete').eq('id', outletId).maybeSingle(),
     isEditorPlus ? supabase.from('outlet_members').select('profile_id').eq('outlet_id', outletId) : Promise.resolve({ data: null }),
   ])
 
@@ -99,7 +101,9 @@ export default async function MediaPage(props: Props) {
         )}
       </div>
 
-      <MediaManager outletId={outletId} files={files} showOwner={isEditorPlus} kind={kind} total={total} />
+      {kind === 'photo' && <MediaAutoDelete outletId={outletId} enabled={Boolean((outletRes.data as { media_auto_delete?: boolean } | null)?.media_auto_delete)} canEdit={isEditorPlus || isSuper} />}
+
+      <MediaManager key={`${kind}-${unused}-${autoPick}-${page}-${owner ?? ''}`} outletId={outletId} files={files} showOwner={isEditorPlus} kind={kind} total={total} unused={unused} unusedHref={qs({ unused: '1', pick: '1', page: undefined })} autoPick={autoPick} />
 
       {pages > 1 && (
         <nav className="mt-6 flex items-center justify-center gap-2 text-[13px]" aria-label={t('쪽 이동', 'Pagination')}>

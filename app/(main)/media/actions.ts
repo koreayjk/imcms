@@ -4,6 +4,17 @@ import { revalidatePath } from 'next/cache'
 import { getCmsContext } from '@/lib/cms'
 import { getT } from '@/lib/cms-t'
 
+// 쓰지 않는 사진 자동 삭제 켜기/끄기 (DB 함수가 편집장 이상인지 확인한다)
+export async function setMediaAutoDelete(outletId: string, on: boolean): Promise<{ error?: string }> {
+  const { t } = await getT()
+  const { supabase, outletId: mine, isSuper } = await getCmsContext()
+  if (!isSuper && mine !== outletId) return { error: t('이 매체의 설정은 바꿀 수 없습니다.', 'You cannot change settings for this outlet.') }
+  const { error } = await supabase.rpc('set_media_auto_delete', { o: outletId, p_on: on })
+  if (error) return { error: /set_media_auto_delete|function/i.test(error.message) ? t('자동 삭제 설정이 아직 끝나지 않았습니다. 운영팀이 media-auto-delete.sql을 실행해야 합니다.', 'Auto-delete has not been set up yet. The IM Newsroom team needs to run media-auto-delete.sql.') : error.message }
+  revalidatePath('/media')
+  return {}
+}
+
 export type DeleteResult = { deleted: number; inUse: number; noPermission: number; failed: number; error?: string }
 
 // 저장 파일 지우기: 기사·수정 이력·광고 배너·로고에서 쓰는 파일과 남의 파일(기자)은 DB 함수가 걸러낸다.
