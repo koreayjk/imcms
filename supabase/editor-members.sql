@@ -11,8 +11,12 @@
 -- groups.sql·account-security.sql·outlet-members.sql을 다시 실행했다면 이 파일도 다시 실행한다.
 
 -- 내가 편집장인 매체 (outlet_members 기준, 정지·2단계 인증 미통과 세션은 제외)
+--   발행인은 우리 그룹 매체 전체, 총관리자는 모든 매체로 본다 ("편집장 화면으로 보기"에서도 실제 목록이 나오게)
 create or replace function public.my_editor_outlets() returns setof uuid
 language sql stable security definer set search_path = public as $$
+  select o.id from outlets o
+  where public.is_super() or (public.is_group_admin() and o.publisher_id is not null and o.publisher_id = public.my_publisher())
+  union
   select m.outlet_id from outlet_members m join profiles p on p.id = m.profile_id
   where m.profile_id = auth.uid() and m.role = 'editor' and p.approved is not false
     and not coalesce(p.is_super, false) and public.session_ok();

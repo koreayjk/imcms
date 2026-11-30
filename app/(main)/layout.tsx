@@ -34,7 +34,7 @@ export default async function MainLayout({ children }: { children: React.ReactNo
       // 편집장: 우리 매체로 신청한 승인 대기자 (editor-members.sql 전이면 0)
       ? (async () => {
           const { data } = await supabase.rpc('editor_members')
-          return { count: ((data ?? []) as { status: string }[]).filter((m) => m.status === 'pending').length }
+          return { count: ((data ?? []) as { status: string; outlet_id: string }[]).filter((m) => m.status === 'pending' && (!viewAs || m.outlet_id === outletId)).length }
         })()
       : Promise.resolve({ count: 0 })
   // 고객센터 알림: 운영팀(총관리자·매니저)은 새 요청 수, 회원사는 읽지 않은 답변 수 (support.sql 전이면 0)

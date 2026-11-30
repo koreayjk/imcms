@@ -27,8 +27,10 @@ export default async function UsersPage(props: { searchParams: Promise<{ error?:
         </div>
       )
     }
-    const members = (membersRes.data ?? []) as EditorMember[]
-    const invites = (invitesRes.data ?? []) as EditorInvite[]
+    // "편집장 화면으로 보기"(총관리자·발행인)에서는 DB가 그룹 전체를 돌려주므로 지금 보는 매체만 남긴다
+    const onlyHere = <T extends { outlet_id: string }>(rows: T[]) => (viewAs && outletId ? rows.filter((r) => r.outlet_id === outletId) : rows)
+    const members = onlyHere((membersRes.data ?? []) as EditorMember[])
+    const invites = onlyHere((invitesRes.data ?? []) as (EditorInvite & { outlet_id: string })[]) as EditorInvite[]
     const myOutlets = Array.from(new Map(members.map((m) => [m.outlet_id, m.outlet_name])), ([id, name]) => ({ id, name }))
     if (outletId && !myOutlets.some((o) => o.id === outletId)) {
       const { data: o } = await supabase.from('outlets').select('id, name').eq('id', outletId).maybeSingle()
@@ -125,7 +127,9 @@ export default async function UsersPage(props: { searchParams: Promise<{ error?:
   const all = ((users ?? []) as Profile[])
   const invitesShown = ((invites ?? []) as any[]).filter((i) => inView((i.publisher_id as string | null) ?? null))
   const groupIdOf = (u: Profile) => u.publisher_id ?? (u.outlet_id ? outletGroup.get(u.outlet_id) ?? null : null)
-  const pending = all.filter((u) => u.approved === false && u.role !== 'admin' && !u.is_super && inView(groupIdOf(u)))
+  // 승인 대기자는 아직 소속 매체가 없으므로, 신청한 매체의 그룹으로 본다 (보기 모드에서 빠지지 않게)
+  const pendingGroupIdOf = (u: Profile) => groupIdOf(u) ?? (u.requested_outlet_id ? outletGroup.get(u.requested_outlet_id) ?? null : null)
+  const pending = all.filter((u) => u.approved === false && u.role !== 'admin' && !u.is_super && inView(pendingGroupIdOf(u)))
   const members = all.filter((u) => u.approved !== false || u.role === 'admin' || u.is_super).filter((u) => inView(groupIdOf(u)))
   const groupOf = Object.fromEntries(members.map((u) => [u.id, groupIdOf(u) ? groupName.get(groupIdOf(u)!) ?? null : null]))
 
