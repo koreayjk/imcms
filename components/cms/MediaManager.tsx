@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { deleteFiles } from '@/app/(main)/media/actions'
+import { deleteFiles, toggleFavorite } from '@/app/(main)/media/actions'
 import { formatBytes } from '@/lib/storage-quota'
 import { useT, useCmsLang } from '@/components/cms/CmsLang'
 
@@ -10,13 +10,23 @@ export type FileRow = { bucket: string; name: string; size: number; at: string; 
 
 const fmtDate = (iso: string, lang: 'ko' | 'en') => new Date(iso).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })
 
-export default function MediaManager({ outletId, files, showOwner, kind, total, unused, unusedHref, autoPick }: { outletId: string; files: FileRow[]; showOwner: boolean; kind: 'photo' | 'video'; total: number; unused: boolean; unusedHref: string; autoPick: boolean }) {
+export default function MediaManager({ outletId, files, showOwner, kind, total, unused, favs }: { outletId: string; files: FileRow[]; showOwner: boolean; kind: 'photo' | 'video'; total: number; unused: boolean; favs: string[] }) {
   const router = useRouter()
   const t = useT()
   const lang = useCmsLang()
   const free = files.filter((f) => !f.inUse)
-  // "쓰지 않는 파일 모두 고르기"로 들어오면(autoPick) 쓰이지 않는 파일만 보이는 화면에서 전부 골라 둔다
-  const [picked, setPicked] = useState<Set<string>>(() => new Set(autoPick ? free.map((f) => f.name) : []))
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  // 즐겨찾기(별표) 사진: 기사 쓰기에서 바로 불러 쓰고, 자동 삭제에서 지켜진다
+  const [favSet, setFavSet] = useState<Set<string>>(() => new Set(favs))
+  async function toggleFav(name: string) {
+    const next = !favSet.has(name)
+    setFavSet((s) => { const n = new Set(s); if (next) n.add(name); else n.delete(name); return n })
+    const r = await toggleFavorite(outletId, name, next)
+    if (r.error) {
+      setFavSet((s) => { const n = new Set(s); if (next) n.delete(name); else n.add(name); return n })
+      setMsg({ error: r.error })
+    } else router.refresh()
+  }
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({})
   const [pending, start] = useTransition()
   const toggle = (name: string) => setPicked((s) => { const n = new Set(s); if (n.has(name)) n.delete(name); else n.add(name); return n })
@@ -45,9 +55,7 @@ export default function MediaManager({ outletId, files, showOwner, kind, total, 
   return (
     <div className="mt-4">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
-        {unused
-          ? <button type="button" onClick={() => setPicked(new Set(free.map((f) => f.name)))} disabled={!free.length || pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{t('이 쪽 파일 모두 고르기', 'Select all files on this page')}</button>
-          : <button type="button" onClick={() => router.push(unusedHref)} disabled={pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{t('쓰지 않는 파일만 보고 모두 고르기', 'Show only unused files and select all')}</button>}
+        <button type="button" onClick={() => setPicked(new Set(free.map((f) => f.name)))} disabled={!free.length || pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{unused ? t('이 쪽 파일 모두 고르기', 'Select all files on this page') : t('이 쪽에서 쓰지 않는 파일 모두 고르기', 'Select all unused files on this page')}</button>
         {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="rounded border border-line bg-white px-3 py-1.5">{t('선택 해제', 'Clear selection')}</button>}
         <button type="button" onClick={remove} disabled={!picked.size || pending} className="rounded bg-danger px-3.5 py-1.5 font-semibold text-white disabled:opacity-40">
           {pending ? t('지우는 중…', 'Deleting…') : lang === 'en' ? `Delete ${picked.size} selected${picked.size ? ` (${formatBytes(pickedSize)})` : ''}` : `선택한 ${picked.size}개 지우기${picked.size ? ` (${formatBytes(pickedSize)})` : ''}`}
@@ -70,7 +78,12 @@ export default function MediaManager({ outletId, files, showOwner, kind, total, 
               <label className="absolute left-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded bg-white/90 shadow">
                 <input type="checkbox" checked={picked.has(f.name)} disabled={f.inUse || pending} onChange={() => toggle(f.name)} aria-label={f.inUse ? t('쓰고 있는 파일은 고를 수 없습니다', 'Files in use cannot be selected') : t('파일 고르기', 'Select file')} className="h-4 w-4" />
               </label>
-              <span className={`absolute right-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${f.inUse ? 'bg-ink text-white' : 'bg-white/90 text-muted'}`}>{f.inUse ? t('사용 중', 'In use') : t('쓰이지 않음', 'Unused')}</span>
+              <span className={`absolute right-1.5 top-1.5 rounded px-1.5 py-0.5 text-[10.5px] font-semibold ${f.inUse ? 'bg-ink text-white' : 'bg-white/90 text-muted'}`}>{favSet.has(f.name) ? t('★ 즐겨찾기', '★ Favorite') : f.inUse ? t('사용 중', 'In use') : t('쓰이지 않음', 'Unused')}</span>
+              {kind === 'photo' && (
+                <button type="button" onClick={() => toggleFav(f.name)} aria-pressed={favSet.has(f.name)} aria-label={favSet.has(f.name) ? t('즐겨찾기 풀기', 'Remove from favorites') : t('즐겨찾기에 넣기', 'Add to favorites')} title={favSet.has(f.name) ? t('즐겨찾기 풀기', 'Remove from favorites') : t('즐겨찾기에 넣기 (기사 쓰기에서 바로 불러 쓸 수 있고, 자동 삭제되지 않습니다)', 'Add to favorites (insert quickly from the story editor; never auto-deleted)')} className="absolute bottom-1.5 right-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-[18px] leading-none shadow">
+                  <span className={favSet.has(f.name) ? 'text-[#F5A524]' : 'text-muted'}>{favSet.has(f.name) ? '★' : '☆'}</span>
+                </button>
+              )}
             </div>
             <div className="px-2.5 py-2 text-[12px] leading-snug">
               <div className="font-semibold">{formatBytes(f.size)} <span className="font-normal text-muted">· {fmtDate(f.at, lang)}</span></div>

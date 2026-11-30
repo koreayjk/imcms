@@ -15,6 +15,16 @@ export async function setMediaAutoDelete(outletId: string, on: boolean): Promise
   return {}
 }
 
+// 즐겨찾기(별표) 사진 켜기/끄기: 그 매체 구성원 (기자는 자기가 올린 사진만, DB 함수가 확인한다)
+export async function toggleFavorite(outletId: string, name: string, on: boolean): Promise<{ error?: string }> {
+  const { t } = await getT()
+  const { supabase, outletId: mine, isSuper } = await getCmsContext()
+  if (!isSuper && mine !== outletId) return { error: t('이 매체의 사진은 즐겨찾기할 수 없습니다.', 'You cannot favorite photos of this outlet.') }
+  const { error } = await supabase.rpc('toggle_media_favorite', { o: outletId, p_name: name, p_on: on })
+  if (error) return { error: /toggle_media_favorite|function/i.test(error.message) ? t('즐겨찾기 설정이 아직 끝나지 않았습니다. 운영팀이 media-favorites.sql을 실행해야 합니다.', 'Favorites have not been set up yet. The IM Newsroom team needs to run media-favorites.sql.') : error.message }
+  return {}
+}
+
 export type DeleteResult = { deleted: number; inUse: number; noPermission: number; failed: number; error?: string }
 
 // 저장 파일 지우기: 기사·수정 이력·광고 배너·로고에서 쓰는 파일과 남의 파일(기자)은 DB 함수가 걸러낸다.

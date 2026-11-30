@@ -7,7 +7,7 @@ import MediaAutoDelete from '@/components/cms/MediaAutoDelete'
 
 const PAGE_SIZE = 40
 
-type Props = { searchParams: Promise<{ kind?: string; owner?: string; unused?: string; pick?: string; page?: string }> }
+type Props = { searchParams: Promise<{ kind?: string; owner?: string; unused?: string; page?: string }> }
 
 export default async function MediaPage(props: Props) {
   const sp = await props.searchParams
@@ -16,19 +16,20 @@ export default async function MediaPage(props: Props) {
   const kind = sp.kind === 'video' ? 'video' : 'photo'
   const owner = isEditorPlus && /^[0-9a-f-]{36}$/.test(sp.owner ?? '') ? sp.owner! : null
   const unused = sp.unused === '1'
-  const autoPick = unused && sp.pick === '1'
   const page = Math.max(1, Number(sp.page) || 1)
 
   if (!outletId) {
     return <div className="mx-auto max-w-[900px] px-4 py-8 text-[14px] text-muted">{t('소속 매체가 있어야 저장 파일을 볼 수 있습니다.', 'You need to belong to an outlet to view saved files.')}</div>
   }
 
-  const [filesRes, usageRes, outletRes, membersRes] = await Promise.all([
+  const [filesRes, usageRes, outletRes, membersRes, favRes] = await Promise.all([
     supabase.rpc('outlet_files', { o: outletId, p_kind: kind, p_owner: owner, p_unused: unused, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE }),
     supabase.rpc('outlet_storage_bytes', { o: outletId }),
     supabase.from('outlets').select('plan, media_auto_delete').eq('id', outletId).maybeSingle(),
     isEditorPlus ? supabase.from('outlet_members').select('profile_id').eq('outlet_id', outletId) : Promise.resolve({ data: null }),
+    supabase.from('media_favorites').select('name').eq('outlet_id', outletId),
   ])
+  const favs = ((favRes.data ?? []) as { name: string }[]).map((f) => f.name)
 
   if (filesRes.error) {
     const needSql = /outlet_files|function|schema cache/i.test(filesRes.error.message)
@@ -86,7 +87,7 @@ export default async function MediaPage(props: Props) {
       <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
         <Link href={qs({ kind: undefined, page: undefined })} className={`rounded-full px-3.5 py-1.5 font-semibold ${kind === 'photo' ? 'bg-ink text-white' : 'border border-line bg-white'}`}>{t('사진', 'Photos')}</Link>
         <Link href={qs({ kind: 'video', page: undefined })} className={`rounded-full px-3.5 py-1.5 font-semibold ${kind === 'video' ? 'bg-ink text-white' : 'border border-line bg-white'}`}>{t('영상', 'Videos')}</Link>
-        <Link href={qs({ unused: unused ? undefined : '1', page: undefined })} className={`rounded-full px-3.5 py-1.5 ${unused ? 'bg-review text-white' : 'border border-line bg-white'}`}>{t('쓰이지 않는 파일만', 'Unused files only')}</Link>
+        <Link href={qs({ unused: unused ? undefined : '1', page: undefined })} className={`rounded-full px-3.5 py-1.5 ${unused ? 'bg-review text-white' : 'border border-line bg-white'}`}>{unused ? t('전체 파일 보기', 'Show all files') : t('쓰이지 않는 파일만', 'Unused files only')}</Link>
         {isEditorPlus && owners.length > 0 && (
           <form action="/media" className="ml-auto flex items-center gap-1.5">
             {kind === 'video' && <input type="hidden" name="kind" value="video" />}
@@ -103,7 +104,7 @@ export default async function MediaPage(props: Props) {
 
       {kind === 'photo' && <MediaAutoDelete outletId={outletId} enabled={Boolean((outletRes.data as { media_auto_delete?: boolean } | null)?.media_auto_delete)} canEdit={isEditorPlus || isSuper} />}
 
-      <MediaManager key={`${kind}-${unused}-${autoPick}-${page}-${owner ?? ''}`} outletId={outletId} files={files} showOwner={isEditorPlus} kind={kind} total={total} unused={unused} unusedHref={qs({ unused: '1', pick: '1', page: undefined })} autoPick={autoPick} />
+      <MediaManager key={`${kind}-${unused}-${page}-${owner ?? ''}`} outletId={outletId} files={files} showOwner={isEditorPlus} kind={kind} total={total} unused={unused} favs={favs} />
 
       {pages > 1 && (
         <nav className="mt-6 flex items-center justify-center gap-2 text-[13px]" aria-label={t('쪽 이동', 'Pagination')}>

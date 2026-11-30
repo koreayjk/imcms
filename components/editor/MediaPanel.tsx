@@ -74,6 +74,23 @@ export default function MediaPanel({ outletId, images, setImages, thumbnailUrl, 
     }
   }
 
+  // 즐겨찾기(★) 사진: 저장 파일 화면에서 별표를 해 둔 사진을 바로 불러온다 (이 매체 전체가 공유)
+  const [favOpen, setFavOpen] = useState(false)
+  const [favNames, setFavNames] = useState<string[] | null>(null)
+  async function toggleFavs() {
+    if (favOpen) { setFavOpen(false); return }
+    setFavOpen(true)
+    if (!outletId) { setFavNames([]); return }
+    const { data, error } = await createClient().from('media_favorites').select('name').eq('outlet_id', outletId).order('created_at', { ascending: false }).limit(60)
+    setFavNames(error ? [] : ((data ?? []) as { name: string }[]).map((r) => r.name))
+  }
+  const favUrl = (name: string) => createClient().storage.from('media').getPublicUrl(name).data.publicUrl
+  function addFav(name: string) {
+    const url = favUrl(name)
+    setImages((prev) => (prev.some((p) => p.url === url) ? prev : [...prev, { url, caption: '' }]))
+    if (!thumbnailUrl) onSetThumbnail(url)
+  }
+
   async function handleFiles(files: FileList | null) {
     if (!files?.length) return
     setError('')
@@ -138,6 +155,32 @@ export default function MediaPanel({ outletId, images, setImages, thumbnailUrl, 
           {uploading > 0 ? t(`올리는 중… (${uploading}장)`, `Uploading… (${uploading} ${uploading === 1 ? 'photo' : 'photos'})`) : lang === 'en' ? <>Drag photos here or <b className="text-ink">click</b> to choose<br />Multiple photos allowed · Large photos are resized automatically</> : <>사진을 끌어다 놓거나 <b className="text-ink">클릭</b>해서 선택하세요<br />여러 장 가능 · 큰 사진은 자동으로 줄여서 올립니다</>}
         </button>
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { handleFiles(e.target.files); e.target.value = '' }} />
+        <button type="button" onClick={toggleFavs} aria-expanded={favOpen} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded border border-line bg-white px-3 py-2 text-[12.5px] font-semibold hover:bg-line/40">
+          <span className="text-[#F5A524]" aria-hidden>★</span> {favOpen ? t('즐겨찾기 사진 닫기', 'Close favorite photos') : t('즐겨찾기 사진 불러오기', 'Insert a favorite photo')}
+        </button>
+        {favOpen && (
+          <div className="mt-2 rounded border border-line bg-paper p-2">
+            {favNames === null ? <p className="py-3 text-center text-[12px] text-muted">{t('불러오는 중…', 'Loading…')}</p>
+              : favNames.length === 0 ? <p className="py-3 text-center text-[12px] leading-relaxed text-muted">{t('즐겨찾기한 사진이 없습니다. 저장 파일 화면에서 사진의 ☆ 를 눌러 담아 두면 여기서 바로 쓸 수 있습니다.', 'No favorite photos yet. Tap the ☆ on a photo in Saved files to keep it here.')}</p>
+              : (
+                <ul className="grid grid-cols-3 gap-1.5">
+                  {favNames.map((n) => {
+                    const url = favUrl(n)
+                    const added = images.some((p) => p.url === url)
+                    return (
+                      <li key={n}>
+                        <button type="button" onClick={() => addFav(n)} disabled={added} title={added ? t('이미 추가됨', 'Already added') : t('이 사진 쓰기', 'Use this photo')} className="relative block w-full overflow-hidden rounded border border-line disabled:opacity-50">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={url} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                          {added && <span className="absolute inset-x-0 bottom-0 bg-ink/70 py-0.5 text-center text-[10.5px] text-white">{t('추가됨', 'Added')}</span>}
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+          </div>
+        )}
         {/* 워터마크: 켜 두면 이제부터 올리는 사진 오른쪽 아래에 글자가 들어간다 (이미 올린 사진은 그대로) */}
         <div className="mt-2.5 rounded border border-line bg-paper px-3 py-2 text-[12.5px]">
           <label className="flex cursor-pointer items-center gap-2 font-semibold">
