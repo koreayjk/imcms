@@ -1,4 +1,5 @@
 import { pickRegionByline } from './region-byline'
+import { bylineTag } from './byline'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isNonPhotoImage } from './press-quality'
 import { AiDraftError, activeModel, aiReady, draftWithModel, type AiDraft } from './ai-draft'
@@ -346,7 +347,7 @@ export async function runAutoArticle(supabase: SupabaseClient, secret: string, o
       const photoHtml = `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption)}"><p><em>▲ ${escapeHtml(photo.caption)}</em></p>`
       let body = [html[0], photoHtml, ...html.slice(1)].join('')
       if (!english) {
-        const byline = `[${name}=${reporter} 기자]&nbsp;`
+        const byline = `${bylineTag(name, reporter)}&nbsp;`
         body = body.replace(/^<p>/, `<p>${byline}`)
       }
       // AI 활용 표시는 매체 설정(홈페이지 설정 → AI 활용 표시)이 켜져 있을 때만 붙인다. 꺼져 있으면 넣지 않는다

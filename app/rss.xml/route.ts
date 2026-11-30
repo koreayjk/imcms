@@ -1,3 +1,4 @@
+import { bylineLabel } from '@/lib/byline'
 import { headers } from 'next/headers'
 import { currentSite, getFeedArticles, siteBaseUrl } from '@/lib/public-data'
 import { xml, xmlResponse } from '@/lib/xml'
@@ -16,7 +17,7 @@ export async function GET() {
   <link>${base}/news/${a.id}</link>
   <guid isPermaLink="true">${base}/news/${a.id}</guid>
   <pubDate>${new Date(a.published_at ?? Date.now()).toUTCString()}</pubDate>
-  ${a.author_name ? `<author>${xml(`${a.author_name} 기자`)}</author>` : ''}
+  ${a.author_name ? `<author>${xml(bylineLabel(a.author_name))}</author>` : ''}
   ${a.category ? `<category>${xml(a.category.name)}</category>` : ''}
   <description>${xml(a.excerpt ?? '')}</description>
   ${a.thumbnail_url ? `<enclosure url="${xml(a.thumbnail_url)}" type="image/jpeg" length="0" />` : ''}

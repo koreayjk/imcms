@@ -13,6 +13,7 @@ import { aiLimitMessage, finishAi, releaseAi, reserveAi } from '@/lib/ai-usage'
 import { duplicateNotes } from '@/lib/duplicate-check'
 import { aiNoticeText, withAiNotice } from '@/lib/ai-notice'
 import { pickRegionByline, type RegionByline } from '@/lib/region-byline'
+import { bylineTag } from '@/lib/byline'
 import { cleanPressSources, cleanPressTiers, type OutletSiteSettings } from '@/lib/sites'
 
 // 지역 담당 기자: 매체가 정해 둔 지역(보도자료 출처)이면 로그인한 기자 대신 그 지역 담당 기자 이름을 쓴다 (뉴스폭탄 등, supabase/auto-press-region-bylines.sql)
@@ -217,7 +218,7 @@ export async function createArticleFromPress(id: string, mode: 'raw' | 'ai', for
   const region = await regionReporter(supabase, outletId, r)
   const reporter = region ?? profile?.full_name ?? ''
   if (!englishOutlet) {
-    const byline = `[${outlet?.name ? `${outlet.name}=` : ''}${reporter} 기자]&nbsp;`
+    const byline = `${bylineTag(outlet?.name, reporter)}&nbsp;`
     body = body.startsWith('<p>') ? body.replace(/^<p>/, `<p>${byline}`) : `<p>${byline}</p>${body}`
   }
   // AI 활용 표시 (기사 작성 가이드 · 네이버 운영평가 D항): 매체 설정이 켜져 있으면 본문 끝에 붙이고, 아니면 메모로 알린다
@@ -314,7 +315,7 @@ export async function createAiReviewArticle(id: string, length?: number): Promis
   const region = await regionReporter(supabase, outletId, r)
   const reporter = region ?? profile?.full_name ?? ''
   if (!englishOutlet) {
-    const byline = `[${outlet?.name ? `${outlet.name}=` : ''}${reporter} 기자]&nbsp;`
+    const byline = `${bylineTag(outlet?.name, reporter)}&nbsp;`
     body = body.startsWith('<p>') ? body.replace(/^<p>/, `<p>${byline}`) : `<p>${byline}</p>${body}`
   }
   const notice = aiNoticeText((outlet as { site?: OutletSiteSettings | null } | null)?.site)
