@@ -77,6 +77,18 @@ export default async function MediaPage(props: Props) {
         {' '}{t('기사·수정 이력·광고 배너·로고에서 쓰는 파일은 지울 수 없고, 지운 파일은 되돌릴 수 없습니다.', 'Files used in stories, revision history, ad banners, or the logo cannot be deleted, and deleted files cannot be recovered.')}
       </p>
 
+      {kind === 'photo' && (
+        <div className="mt-3 rounded-lg border border-[#F5A524]/40 bg-[#FFF8E8] px-4 py-3 text-[13px] leading-relaxed">
+          <b><span className="text-[#F5A524]" aria-hidden>★</span> {t('즐겨찾기 사진', 'Favorite photos')}</b>
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-muted">
+            <li>{t('자주 쓰는 사진(로고·대표 사진 등)은 사진 오른쪽 아래의 ☆를 눌러 ★로 바꿔 두세요.', 'Tap the ☆ at the bottom right of a photo to turn it into ★ for photos you use often (logos, lead photos, etc.).')}</li>
+            <li>{t('기사 쓰기의 사진 칸에서 "★ 즐겨찾기 사진 불러오기"를 누르면 이 사진들을 바로 골라 넣을 수 있습니다. 매체 구성원 모두가 같은 즐겨찾기를 씁니다.', 'In the story editor, tap "Insert a favorite photo" to pick them right away. Everyone in the outlet shares the same favorites.')}</li>
+            <li>{t('즐겨찾기한 사진은 지워지지 않습니다 (자동 삭제·"쓰이지 않는 파일" 지우기에서 빠집니다). 지우려면 ★를 먼저 풀어 주세요.', 'Favorite photos are never deleted (they are skipped by auto-delete and unused-file cleanup). To delete one, remove its ★ first.')}</li>
+            <li>{t('기자는 자기가 올린 사진만 ★를 할 수 있고, 편집장 이상은 모든 사진에 할 수 있습니다.', 'Reporters can star only photos they uploaded; editors-in-chief and above can star any photo.')}</li>
+          </ul>
+        </div>
+      )}
+
       {used !== null && (
         <div className="mt-3 rounded-lg border border-line bg-white px-4 py-3 text-[13px]" aria-live="polite">
           {t('매체 저장 용량(사진+영상):', 'Outlet storage (photos + videos):')} <b>{formatBytes(used)}</b>{limit ? ` / ${formatBytes(limit)}` : ''}{lang === 'en' ? ' used' : ' 사용'}
