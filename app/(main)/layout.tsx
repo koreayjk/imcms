@@ -30,7 +30,13 @@ export default async function MainLayout({ children }: { children: React.ReactNo
   // 승인 대기 가입자: 총관리자는 전체, 발행인은 우리 그룹 매체로 신청한 사람 (DB 권한이 보이는 만큼만 센다)
   const pendingQ = isGroupAdmin
     ? supabase.from('profiles').select('id', { count: 'exact', head: true }).eq('approved', false)
-    : Promise.resolve({ count: 0 })
+    : profile?.role === 'editor'
+      // 편집장: 우리 매체로 신청한 승인 대기자 (editor-members.sql 전이면 0)
+      ? (async () => {
+          const { data } = await supabase.rpc('editor_members')
+          return { count: ((data ?? []) as { status: string }[]).filter((m) => m.status === 'pending').length }
+        })()
+      : Promise.resolve({ count: 0 })
   // 고객센터 알림: 운영팀(총관리자·매니저)은 새 요청 수, 회원사는 읽지 않은 답변 수 (support.sql 전이면 0)
   const ticketQ = isStaff
     ? supabase.from('support_tickets').select('id').eq('status', 'received').limit(99)

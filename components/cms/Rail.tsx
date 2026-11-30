@@ -35,7 +35,7 @@ const ITEMS: Item[] = [
   { href: '/admin/newsletter', group: 'site', label: ['뉴스레터', 'Newsletter'], icon: <MailIcon />, match: (p) => p.startsWith('/admin/newsletter'), minRole: 'editor' },
   { href: '/admin/stats', group: 'readers', label: ['통계', 'Insights'], mine: ['내 통계', 'My stats'], icon: <BarsIcon />, match: (p) => p.startsWith('/admin/stats') },
   { href: '/admin/comments', group: 'readers', label: ['댓글', 'Comments'], mine: ['내 댓글', 'My comments'], icon: <ChatIcon />, match: (p) => p.startsWith('/admin/comments') },
-  { href: '/admin/users', group: 'manage', label: ['회원', 'Members'], icon: <UsersIcon />, match: (p) => p.startsWith('/admin/users'), minRole: 'group' },
+  { href: '/admin/users', group: 'manage', label: ['회원', 'Members'], icon: <UsersIcon />, match: (p) => p.startsWith('/admin/users'), minRole: 'editor' },
   { href: '/admin/outlets', group: 'manage', label: ['매체', 'Outlets'], icon: <BuildingIcon />, match: (p) => p.startsWith('/admin/outlets'), minRole: 'outlets' },
   // 설정 안에 매체 정보·AI·이메일·포털 제휴 탭이 있다
   { href: '/admin/settings', group: 'manage', label: ['설정', 'Settings'], icon: <GearIcon />, match: (p) => p.startsWith('/admin/settings') || p.startsWith('/admin/portal') },

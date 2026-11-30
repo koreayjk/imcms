@@ -7,6 +7,7 @@ import UserManager, { DormantMembers, InviteForm, type OutletOption } from '@/co
 import { isDormant } from '@/lib/device'
 import PendingButton from '@/components/cms/PendingButton'
 import StaffRow from '@/components/cms/StaffOutlets'
+import { EditorInviteForm, EditorInviteList, EditorMemberList, type EditorInvite, type EditorMember } from '@/components/EditorMembers'
 import { appointStaff, approveUser, cancelInvite, rejectUser } from './actions'
 
 type AuthInfo = { id: string; email: string; provider: string; last_sign_in_at: string | null }
@@ -14,8 +15,38 @@ type AuthInfo = { id: string; email: string; provider: string; last_sign_in_at: 
 export default async function UsersPage(props: { searchParams: Promise<{ error?: string }> }) {
   const searchParams = await props.searchParams
   const { supabase, user, isSuper, isGroupAdmin, outletId, trial, profile, viewAs, viewGroupId } = await getCmsContext()
-  if (!isGroupAdmin) redirect('/articles')
   const { t, lang } = await getT()
+  // 편집장: 발행인과 같은 회원 메뉴, 범위는 자기 매체 (DB 함수 editor-members.sql이 범위를 지킨다)
+  if (!isGroupAdmin) {
+    if (profile?.role !== 'editor') redirect('/articles')
+    const [membersRes, invitesRes] = await Promise.all([supabase.rpc('editor_members'), supabase.rpc('editor_invitations')])
+    if (membersRes.error) {
+      return (
+        <div className="mx-auto max-w-[900px] px-4 py-10 md:px-8 md:py-16">
+          <p className="rounded-lg border border-draft/40 bg-draft/10 px-5 py-4 text-sm">{lang === 'en' ? <>To manage members as an Editor-in-Chief, run <code>supabase/editor-members.sql</code> in Supabase.</> : <>편집장 회원 관리를 쓰려면 Supabase에서 <code>supabase/editor-members.sql</code>을 실행해 주세요.</>}</p>
+        </div>
+      )
+    }
+    const members = (membersRes.data ?? []) as EditorMember[]
+    const invites = (invitesRes.data ?? []) as EditorInvite[]
+    const myOutlets = Array.from(new Map(members.map((m) => [m.outlet_id, m.outlet_name])), ([id, name]) => ({ id, name }))
+    if (outletId && !myOutlets.some((o) => o.id === outletId)) {
+      const { data: o } = await supabase.from('outlets').select('id, name').eq('id', outletId).maybeSingle()
+      if (o) myOutlets.unshift({ id: o.id as string, name: o.name as string })
+    }
+    return (
+      <div className="mx-auto max-w-[1000px] space-y-8 px-4 py-5 md:px-8 md:py-8">
+        <header>
+          <h1 className="text-[22px] font-bold tracking-tight">{t('회원 관리', 'Members')}</h1>
+          <p className="mt-1 text-[13px] text-muted">{t('우리 매체 가입 신청을 승인하고, 기자를 초대하고, 기자·편집장 역할을 정합니다. 퇴사한 사람은 출입 정지로 바로 막을 수 있고(쓴 기사는 남음), 발행인·다른 매체 회원은 발행인이 관리합니다.', 'Approve sign-up requests for your outlet, invite reporters, and set Reporter or Editor-in-Chief roles. Someone who has left can be blocked right away with Suspend (their stories remain). Publishers and other outlets\' members are managed by the Publisher.')}</p>
+        </header>
+        {searchParams.error && <p role="alert" className="rounded-lg border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">{searchParams.error}</p>}
+        <EditorInviteForm outlets={myOutlets} />
+        <EditorInviteList invites={invites} />
+        <EditorMemberList members={members} meId={user.id} />
+      </div>
+    )
+  }
   // 체험 그룹장: 다른 체험자의 정보는 보여주지 않고, 이 화면에서 하는 일만 안내한다
   if (trial) {
     return (
