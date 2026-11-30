@@ -10,7 +10,7 @@ export type FileRow = { bucket: string; name: string; size: number; at: string; 
 
 const fmtDate = (iso: string, lang: 'ko' | 'en') => new Date(iso).toLocaleDateString(lang === 'en' ? 'en-US' : 'ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit' })
 
-export default function MediaManager({ outletId, files, showOwner, kind, total, unused, favs }: { outletId: string; files: FileRow[]; showOwner: boolean; kind: 'photo' | 'video'; total: number; unused: boolean; favs: string[] }) {
+export default function MediaManager({ outletId, files, showOwner, kind, total, unused, fav, favs }: { outletId: string; files: FileRow[]; showOwner: boolean; kind: 'photo' | 'video'; total: number; unused: boolean; fav: boolean; favs: string[] }) {
   const router = useRouter()
   const t = useT()
   const lang = useCmsLang()
@@ -49,7 +49,7 @@ export default function MediaManager({ outletId, files, showOwner, kind, total, 
   }
 
   if (!files.length) {
-    return <p className="mt-6 rounded-lg border border-line bg-white px-5 py-10 text-center text-[14px] text-muted">{unused ? (kind === 'video' ? t('쓰이지 않는 영상이 없습니다.', 'There are no unused videos.') : t('쓰이지 않는 사진이 없습니다.', 'There are no unused photos.')) : kind === 'video' ? t('영상이 없습니다.', 'No videos.') : t('사진이 없습니다.', 'No photos.')}</p>
+    return <p className="mt-6 rounded-lg border border-line bg-white px-5 py-10 text-center text-[14px] text-muted">{fav ? t('즐겨찾기한 사진이 없습니다. 사진 오른쪽 아래의 ☆를 눌러 담아 두세요.', 'No favorite photos yet. Tap the ☆ at the bottom right of a photo to add it.') : unused ? (kind === 'video' ? t('쓰이지 않는 영상이 없습니다.', 'There are no unused videos.') : t('쓰이지 않는 사진이 없습니다.', 'There are no unused photos.')) : kind === 'video' ? t('영상이 없습니다.', 'No videos.') : t('사진이 없습니다.', 'No photos.')}</p>
   }
 
   return (

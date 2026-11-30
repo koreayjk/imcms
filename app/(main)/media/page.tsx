@@ -7,7 +7,7 @@ import MediaAutoDelete from '@/components/cms/MediaAutoDelete'
 
 const PAGE_SIZE = 40
 
-type Props = { searchParams: Promise<{ kind?: string; owner?: string; unused?: string; page?: string }> }
+type Props = { searchParams: Promise<{ kind?: string; owner?: string; unused?: string; fav?: string; page?: string }> }
 
 export default async function MediaPage(props: Props) {
   const sp = await props.searchParams
@@ -15,7 +15,8 @@ export default async function MediaPage(props: Props) {
   const { supabase, outletId, isEditorPlus, isSuper } = await getCmsContext()
   const kind = sp.kind === 'video' ? 'video' : 'photo'
   const owner = isEditorPlus && /^[0-9a-f-]{36}$/.test(sp.owner ?? '') ? sp.owner! : null
-  const unused = sp.unused === '1'
+  const fav = kind === 'photo' && sp.fav === '1'
+  const unused = sp.unused === '1' && !fav
   const page = Math.max(1, Number(sp.page) || 1)
 
   if (!outletId) {
@@ -23,7 +24,9 @@ export default async function MediaPage(props: Props) {
   }
 
   const [filesRes, usageRes, outletRes, membersRes, favRes] = await Promise.all([
-    supabase.rpc('outlet_files', { o: outletId, p_kind: kind, p_owner: owner, p_unused: unused, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE }),
+    fav
+      ? supabase.rpc('outlet_favorite_files', { o: outletId, p_owner: owner, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE })
+      : supabase.rpc('outlet_files', { o: outletId, p_kind: kind, p_owner: owner, p_unused: unused, p_limit: PAGE_SIZE, p_offset: (page - 1) * PAGE_SIZE }),
     supabase.rpc('outlet_storage_bytes', { o: outletId }),
     supabase.from('outlets').select('plan, media_auto_delete').eq('id', outletId).maybeSingle(),
     isEditorPlus ? supabase.from('outlet_members').select('profile_id').eq('outlet_id', outletId) : Promise.resolve({ data: null }),
@@ -32,7 +35,7 @@ export default async function MediaPage(props: Props) {
   const favs = ((favRes.data ?? []) as { name: string }[]).map((f) => f.name)
 
   if (filesRes.error) {
-    const needSql = /outlet_files|function|schema cache/i.test(filesRes.error.message)
+    const needSql = /outlet_files|outlet_favorite_files|function|schema cache/i.test(filesRes.error.message)
     return (
       <div className="mx-auto max-w-[900px] px-4 py-5 md:px-8 md:py-8">
         <h1 className="mb-4 text-[22px] font-bold tracking-tight">{t('저장 파일', 'Saved files')}</h1>
@@ -62,7 +65,7 @@ export default async function MediaPage(props: Props) {
 
   const qs = (extra: Record<string, string | undefined>) => {
     const p = new URLSearchParams()
-    const merged = { kind: kind === 'video' ? 'video' : undefined, owner: owner ?? undefined, unused: unused ? '1' : undefined, ...extra }
+    const merged = { kind: kind === 'video' ? 'video' : undefined, owner: owner ?? undefined, unused: unused ? '1' : undefined, fav: fav ? '1' : undefined, ...extra }
     for (const [k, v] of Object.entries(merged)) if (v) p.set(k, v)
     const s = p.toString()
     return `/media${s ? `?${s}` : ''}`
@@ -99,11 +102,15 @@ export default async function MediaPage(props: Props) {
       <div className="mt-4 flex flex-wrap items-center gap-2 text-[13px]">
         <Link href={qs({ kind: undefined, page: undefined })} className={`rounded-full px-3.5 py-1.5 font-semibold ${kind === 'photo' ? 'bg-ink text-white' : 'border border-line bg-white'}`}>{t('사진', 'Photos')}</Link>
         <Link href={qs({ kind: 'video', page: undefined })} className={`rounded-full px-3.5 py-1.5 font-semibold ${kind === 'video' ? 'bg-ink text-white' : 'border border-line bg-white'}`}>{t('영상', 'Videos')}</Link>
-        <Link href={qs({ unused: unused ? undefined : '1', page: undefined })} className={`rounded-full px-3.5 py-1.5 ${unused ? 'bg-review text-white' : 'border border-line bg-white'}`}>{unused ? t('전체 파일 보기', 'Show all files') : t('쓰이지 않는 파일만', 'Unused files only')}</Link>
+        <Link href={qs({ unused: unused ? undefined : '1', fav: undefined, page: undefined })} className={`rounded-full px-3.5 py-1.5 ${unused ? 'bg-review text-white' : 'border border-line bg-white'}`}>{unused ? t('전체 파일 보기', 'Show all files') : t('쓰이지 않는 파일만', 'Unused files only')}</Link>
+        {kind === 'photo' && (
+          <Link href={qs({ fav: fav ? undefined : '1', unused: undefined, page: undefined })} className={`rounded-full px-3.5 py-1.5 ${fav ? 'bg-[#F5A524] font-semibold text-white' : 'border border-line bg-white'}`}>{fav ? t('전체 파일 보기', 'Show all files') : <><span className="text-[#F5A524]" aria-hidden>★</span> {t('즐겨찾기만', 'Favorites only')}</>}</Link>
+        )}
         {isEditorPlus && owners.length > 0 && (
           <form action="/media" className="ml-auto flex items-center gap-1.5">
             {kind === 'video' && <input type="hidden" name="kind" value="video" />}
             {unused && <input type="hidden" name="unused" value="1" />}
+            {fav && <input type="hidden" name="fav" value="1" />}
             <label htmlFor="owner" className="text-muted">{t('올린 사람', 'Uploaded by')}</label>
             <select id="owner" name="owner" defaultValue={owner ?? ''} className="rounded border border-line bg-white px-2 py-1.5">
               <option value="">{t('전체', 'All')}</option>
@@ -116,7 +123,7 @@ export default async function MediaPage(props: Props) {
 
       {kind === 'photo' && <MediaAutoDelete outletId={outletId} enabled={Boolean((outletRes.data as { media_auto_delete?: boolean } | null)?.media_auto_delete)} canEdit={isEditorPlus || isSuper} />}
 
-      <MediaManager key={`${kind}-${unused}-${page}-${owner ?? ''}`} outletId={outletId} files={files} showOwner={isEditorPlus} kind={kind} total={total} unused={unused} favs={favs} />
+      <MediaManager key={`${kind}-${unused}-${fav}-${page}-${owner ?? ''}`} outletId={outletId} files={files} showOwner={isEditorPlus} kind={kind} total={total} unused={unused} fav={fav} favs={favs} />
 
       {pages > 1 && (
         <nav className="mt-6 flex items-center justify-center gap-2 text-[13px]" aria-label={t('쪽 이동', 'Pagination')}>
