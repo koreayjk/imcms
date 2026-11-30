@@ -1,3 +1,4 @@
+import { bylineLabel } from '@/lib/byline'
 import AdArea from '@/components/site/AdArea'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -97,7 +98,7 @@ export default async function ReporterPage(props: Props) {
             <div className="mt-4 flex flex-col gap-4 sm:flex-row">
               {author.photo && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={author.photo} alt={`${name} 기자`} className="h-[150px] w-[112px] shrink-0 rounded object-cover" />
+                <img src={author.photo} alt={bylineLabel(name)} className="h-[150px] w-[112px] shrink-0 rounded object-cover" />
               )}
               <div className="min-w-0 text-[14.5px] leading-[1.75] text-body">
                 {author.bio && author.bio.split(/\n+/).map((para, i) => <p key={i} className={i ? 'mt-2' : ''}>{para}</p>)}

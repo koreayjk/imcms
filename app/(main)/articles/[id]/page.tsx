@@ -14,6 +14,7 @@ import LegalReview from '@/components/cms/LegalReview'
 import type { LegalCheck } from '@/lib/legal-types'
 import { deleteArticle } from '../actions'
 import BackLink from '@/components/cms/BackLink'
+import { bylineLabel } from '@/lib/byline'
 
 // 승인하면서 함께 송고할 때 AI로 문장을 바꾸므로 넉넉하게 기다린다
 export const maxDuration = 60
@@ -123,7 +124,7 @@ export default async function ArticleDetailPage(
             <p className="mt-3 whitespace-pre-line border-l-[3px] border-line pl-4 text-[15.5px] leading-relaxed text-muted">{article.excerpt}</p>
           )}
           <p className="mt-4 text-[12.5px] tabular-nums text-muted">
-            {lang === 'en' ? 'By ' : ''}{article.byline?.trim() || (article.author as any)?.full_name}{lang === 'en' ? '' : ' 기자'}
+            {lang === 'en' ? 'By ' : ''}{lang === 'en' ? (article.byline?.trim() || (article.author as any)?.full_name) : bylineLabel(article.byline?.trim() || (article.author as any)?.full_name)}
             {(article as { byline_email?: string | null }).byline_email && <span className="ml-1.5 break-all">{(article as { byline_email: string }).byline_email}</span>}
             <span className="mx-2 text-line">|</span>{t('작성', 'Written')} {formatDateTime(article.created_at, lang)}
             {article.published_at && <><span className="mx-2 text-line">|</span>{t('발행', 'Published')} {formatDateTime(article.published_at, lang)}</>}

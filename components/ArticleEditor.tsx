@@ -1,5 +1,6 @@
 'use client'
 
+import { bylineTag, isPersonName } from '@/lib/byline'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Editor } from '@tiptap/react'
@@ -73,7 +74,7 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
   const editorRef = useRef<Editor | null>(null)
 
   const [initialHtml] = useState(() =>
-    article ? toHtml(article.body) : englishOutlet ? '<p></p>' : `<p>[${outletName ? `${outletName}=` : ''}${authorName} 기자]&nbsp;</p>`
+    article ? toHtml(article.body) : englishOutlet ? '<p></p>' : `<p>${bylineTag(outletName, authorName)}&nbsp;</p>`
   )
   const [title, setTitle] = useState(article?.title ?? '')
   const [subtitle, setSubtitle] = useState(article?.excerpt ?? '')
@@ -421,9 +422,12 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
     if (!next || next === prev) return
     shownName.current = next
     const editor = editorRef.current
-    const from = `${prev} 기자]`
-    if (!editor || !html.includes(from)) return
-    const updated = html.replace(from, `${next} 기자]`)
+    // 사람 이름이면 "[매체=이름 기자]", 기관·매체 이름이면 "[매체=이름]" / "[매체]" (lib/byline.ts). 예전 형식(항상 기자)도 찾는다
+    const oldTag = bylineTag(outletName, prev)
+    const legacyTag = `[${outletName ? `${outletName}=` : ''}${prev} 기자]`
+    const from = html.includes(oldTag) && oldTag ? oldTag : html.includes(legacyTag) ? legacyTag : ''
+    if (!editor || !from) return
+    const updated = html.replace(from, bylineTag(outletName, next))
     editor.commands.setContent(updated, true)
     setHtml(updated)
   }
@@ -550,7 +554,7 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
                     placeholder={defaultName || t('기자 이름', 'Reporter name')}
                     className="w-32 bg-transparent px-3 py-2 outline-none"
                   />
-                  {lang !== 'en' && <span className="pr-3 text-muted">기자</span>}
+                  {lang !== 'en' && isPersonName(byline.trim() || defaultName, outletName) && <span className="pr-3 text-muted">기자</span>}
                 </div>
                 {settingsReady ? (
                   isEditorPlus ? (

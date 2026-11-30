@@ -1,6 +1,7 @@
 // 매체 홈페이지 고정 문구 (메뉴·날짜·안내). 영문 매체(site.lang = 'en')는 영어로 보여준다
 //   기사 본문·섹션 이름은 편집국에서 쓴 그대로 나간다
 import type { SiteLang } from './sites'
+import { bylineLabel } from './byline'
 
 const ko = {
   htmlLang: 'ko',
@@ -49,7 +50,7 @@ const ko = {
   all: '전체',
   subMenu: (name: string) => `${name} 하위 메뉴`,
   // 기사
-  reporter: (name: string) => `${name} 기자`,
+  reporter: (name: string) => bylineLabel(name),
   published: '입력',
   views: '조회',
   related: '관련기사',
@@ -62,8 +63,8 @@ const ko = {
   share: '공유',
   copied: '링크가 복사되었습니다.',
   // 기자별
-  reporterTitle: (name: string): string => (name ? `${name} 기자` : '기자별 기사'),
-  reporterCount: (name: string): string => (name ? `${name} 기자가 쓴 기사` : '기사'),
+  reporterTitle: (name: string): string => (name ? bylineLabel(name) : '기자별 기사'),
+  reporterCount: (name: string): string => (name ? `${bylineLabel(name)}${/기자$/.test(bylineLabel(name)) ? '가' : '이'} 쓴 기사` : '기사'),
   reporterNone: (name: string): string => (name ? '이 기자 이름으로 발행된 기사가 없습니다.' : '기자 이름이 없습니다.'),
   byReporter: '기자별 기사',
   // 검색
