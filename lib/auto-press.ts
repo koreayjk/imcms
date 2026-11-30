@@ -1,4 +1,5 @@
 import { pickRegionByline } from './region-byline'
+import { bylineTag } from './byline'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isNonPhotoImage } from './press-quality'
 import { AiDraftError, activeModel, aiReady, draftWithModel, type AiDraft } from './ai-draft'
@@ -17,7 +18,7 @@ import { buildSite, hasPressTiers, type OutletRow } from './sites'
 
 export type Plan = {
   outlet: OutletRow
-  cfg: { enabled: boolean; daily_limit: number; tz: string; start_hour: number; end_hour: number; publish_hour?: number | null; required_groups?: { name: string; sources: string[] }[] | null; region_bylines?: { byline: string; sources?: string[]; keywords?: string[] }[] | null; byline: string; author_id: string | null; require_words?: string[]; block_words?: string[]; trusted_sources?: string[] }
+  cfg: { enabled: boolean; daily_limit: number; tz: string; start_hour: number; end_hour: number; publish_hour?: number | null; required_groups?: { name: string; sources: string[]; once?: boolean }[] | null; region_bylines?: { byline: string; sources?: string[]; keywords?: string[] }[] | null; byline: string; author_id: string | null; require_words?: string[]; block_words?: string[]; trusted_sources?: string[] }
   today: number
   categories: { id: string; slug: string; name: string }[]
 }
@@ -253,6 +254,10 @@ export async function runAutoArticle(supabase: SupabaseClient, secret: string, o
     if (groups.length) {
       const { data: ts } = await supabase.rpc('auto_press_today_sources', { secret, p_outlet: outletId })
       const done = new Set(((ts ?? []) as string[]))
+      // 하루 한 건만 쓰는 묶음(once: 예 초중고 교육): 오늘 이미 썼으면 그 출처의 나머지 자료는 오늘 후보에서 뺀다
+      for (const g of groups) {
+        if (g.once && g.sources.some((k) => done.has(k))) ranked = ranked.filter((c) => !g.sources.includes(c.source_key))
+      }
       for (const g of groups) {
         if (g.sources.some((k) => done.has(k))) continue
         const at = ranked.findIndex((c) => g.sources.includes(c.source_key))
@@ -342,7 +347,7 @@ export async function runAutoArticle(supabase: SupabaseClient, secret: string, o
       const photoHtml = `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption)}"><p><em>▲ ${escapeHtml(photo.caption)}</em></p>`
       let body = [html[0], photoHtml, ...html.slice(1)].join('')
       if (!english) {
-        const byline = `[${name}=${reporter} 기자]&nbsp;`
+        const byline = `${bylineTag(name, reporter)}&nbsp;`
         body = body.replace(/^<p>/, `<p>${byline}`)
       }
       // AI 활용 표시는 매체 설정(홈페이지 설정 → AI 활용 표시)이 켜져 있을 때만 붙인다. 꺼져 있으면 넣지 않는다

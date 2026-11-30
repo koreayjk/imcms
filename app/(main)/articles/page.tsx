@@ -11,6 +11,7 @@ import CopyLinkButton from '@/components/cms/CopyLinkButton'
 import { BulkReview, BulkCheck, type BulkItem } from '@/components/cms/BulkReview'
 import PageSizeSelect from '@/components/cms/PageSizeSelect'
 import { pageSizeFrom } from '@/lib/list-size'
+import { bylineLabel } from '@/lib/byline'
 
 const TABS: (ArticleStatus | 'all')[] = ['all', 'draft', 'in_review', 'rejected', 'published']
 // 한 쪽에 보일 기사 수: 기본 30, 고른 값은 쿠키에 기억 (PageSizeSelect)
@@ -141,12 +142,12 @@ export default async function ArticlesPage(props: Props) {
                     {a.status === 'published' && <span className="hidden shrink-0 text-[12px] tabular-nums text-muted md:inline">{t('조회', 'Views')} {a.view_count ?? 0}</span>}
                   </div>
                   <p className="mt-0.5 truncate text-[12px] text-muted md:hidden">
-                    {[a.category?.name ?? t('섹션 없음', 'No section'), lang === 'en' ? `${a.byline?.trim() || a.author?.full_name || ''}` : `${a.byline?.trim() || a.author?.full_name || ''} 기자`, a.status === 'published' ? `${t('조회', 'Views')} ${a.view_count ?? 0}` : null, formatDateTime(a.status === 'published' ? a.published_at : a.updated_at, lang)].filter(Boolean).join(' · ')}
+                    {[a.category?.name ?? t('섹션 없음', 'No section'), lang === 'en' ? `${a.byline?.trim() || a.author?.full_name || ''}` : bylineLabel(a.byline?.trim() || a.author?.full_name || ''), a.status === 'published' ? `${t('조회', 'Views')} ${a.view_count ?? 0}` : null, formatDateTime(a.status === 'published' ? a.published_at : a.updated_at, lang)].filter(Boolean).join(' · ')}
                   </p>
                   {a.status === 'rejected' && a.reject_reason && <p className="mt-0.5 truncate text-[12px] text-danger">{t('반려 사유', 'Rejection reason')}: {a.reject_reason}</p>}
                 </div>
                 <span className="hidden w-24 shrink-0 truncate text-[12.5px] text-muted md:block">{a.category?.name ?? t('섹션 없음', 'No section')}</span>
-                <span className="hidden w-20 shrink-0 truncate text-[12.5px] text-muted md:block">{a.byline?.trim() || a.author?.full_name}{lang === 'en' ? '' : ' 기자'}</span>
+                <span className="hidden w-20 shrink-0 truncate text-[12.5px] text-muted md:block">{lang === 'en' ? (a.byline?.trim() || a.author?.full_name) : bylineLabel(a.byline?.trim() || a.author?.full_name)}</span>
                 <time className="hidden w-[118px] shrink-0 text-right text-[12.5px] tabular-nums text-muted md:block">
                   {formatDateTime(a.status === 'published' ? a.published_at : a.updated_at, lang)}
                 </time>

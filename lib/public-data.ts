@@ -42,6 +42,8 @@ const loadSite = unstable_cache(
     const supabase = client()
     const bare = host.replace(/^www\./, '')
     let { data: outlet } = await supabase.from('outlets').select('*').eq('domain', bare).limit(1).maybeSingle()
+    // 보조 주소(예전 임시 주소 등): outlets.site.aliasDomains 에 적어 둔 주소로 들어와도 그 매체를 보여 준다 (기본 매체로 빠지지 않게)
+    if (!outlet && bare) ({ data: outlet } = await supabase.from('outlets').select('*').contains('site', { aliasDomains: [bare] }).limit(1).maybeSingle())
     let preview = false
     if (!outlet && previewId) {
       ;({ data: outlet } = await supabase.from('outlets').select('*').eq('id', previewId).maybeSingle())
