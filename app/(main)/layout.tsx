@@ -12,6 +12,7 @@ import TrialBar from '@/components/cms/TrialBar'
 import ViewAsBar from '@/components/cms/ViewAs'
 import { getCmsContext } from '@/lib/cms'
 import { hasUnreadReply } from '@/lib/support'
+import { ticketScope, viewGroupOutletIds } from '@/lib/view-scope'
 import { GRACE_DAYS, holdFrom, kstToday } from '@/lib/billing'
 import { formatDate } from '@/lib/format'
 import { isPrepNow } from '@/lib/sites'
@@ -24,7 +25,8 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, maxi
 export const metadata = APP_METADATA
 
 export default async function MainLayout({ children }: { children: React.ReactNode }) {
-  const { supabase, user, profile, outletId, isSuper, isStaff, isGroupAdmin, isEditorPlus, trial, viewAs, canViewAs, real, lang } = await getCmsContext()
+  const ctx = await getCmsContext()
+  const { supabase, user, profile, outletId, isSuper, isStaff, isGroupAdmin, isEditorPlus, trial, viewAs, canViewAs, real, lang } = ctx
 
   // 알림 숫자와 매체 목록은 한꺼번에 가져온다 (하나씩 기다리면 그만큼 느려진다)
   // 승인 대기 가입자: 총관리자는 전체, 발행인은 우리 그룹 매체로 신청한 사람 (DB 권한이 보이는 만큼만 센다)
@@ -38,9 +40,13 @@ export default async function MainLayout({ children }: { children: React.ReactNo
         })()
       : Promise.resolve({ count: 0 })
   // 고객센터 알림: 운영팀(총관리자·매니저)은 새 요청 수, 회원사는 읽지 않은 답변 수 (support.sql 전이면 0)
+  //   보기 모드(운영팀이 편집장·발행인 화면으로 보는 중)에는 고객센터 목록과 같은 범위(보는 매체의 요청)만 센다.
+  //   그렇지 않으면 내 계정의 다른 매체 요청 답변이 배지에 잡혀, 들어가면 아무것도 없는 빨간 숫자가 남는다
   const ticketQ = isStaff
     ? supabase.from('support_tickets').select('id').eq('status', 'received').limit(99)
-    : supabase.from('support_tickets').select('last_staff_reply_at, requester_read_at').eq('requester_id', user.id).not('last_staff_reply_at', 'is', null).limit(99)
+    : viewAs
+      ? ticketScope(supabase.from('support_tickets').select('last_staff_reply_at, requester_read_at').not('last_staff_reply_at', 'is', null).limit(99), ctx, user.id, await viewGroupOutletIds(supabase, ctx))
+      : supabase.from('support_tickets').select('last_staff_reply_at, requester_read_at').eq('requester_id', user.id).not('last_staff_reply_at', 'is', null).limit(99)
   // 운영팀: 아직 연락하지 않은 상담 신청 수
   const leadQ = isStaff
     ? supabase.from('beta_requests').select('id', { count: 'exact', head: true }).eq('status', 'new')
