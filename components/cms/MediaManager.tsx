@@ -55,7 +55,7 @@ export default function MediaManager({ outletId, files, showOwner, kind, total, 
   return (
     <div className="mt-4">
       <div className="mb-3 flex flex-wrap items-center gap-2 text-[13px]">
-        <button type="button" onClick={() => setPicked(new Set(free.map((f) => f.name)))} disabled={!free.length || pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{unused ? t('이 쪽 파일 모두 고르기', 'Select all files on this page') : t('이 쪽에서 쓰지 않는 파일 모두 고르기', 'Select all unused files on this page')}</button>
+        {unused && <button type="button" onClick={() => setPicked(new Set(free.map((f) => f.name)))} disabled={!free.length || pending} className="rounded border border-line bg-white px-3 py-1.5 font-semibold disabled:opacity-40">{t('이 쪽 파일 모두 고르기', 'Select all files on this page')}</button>}
         {picked.size > 0 && <button type="button" onClick={() => setPicked(new Set())} className="rounded border border-line bg-white px-3 py-1.5">{t('선택 해제', 'Clear selection')}</button>}
         <button type="button" onClick={remove} disabled={!picked.size || pending} className="rounded bg-danger px-3.5 py-1.5 font-semibold text-white disabled:opacity-40">
           {pending ? t('지우는 중…', 'Deleting…') : lang === 'en' ? `Delete ${picked.size} selected${picked.size ? ` (${formatBytes(pickedSize)})` : ''}` : `선택한 ${picked.size}개 지우기${picked.size ? ` (${formatBytes(pickedSize)})` : ''}`}
