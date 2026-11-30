@@ -73,6 +73,7 @@ begin
     union all select p.copied_url from public.press_attachments p where position(uid in coalesce(p.copied_url, '')) > 0
     union all select p.image_url from public.press_releases p where position(uid in coalesce(p.image_url, '')) > 0
     union all select p.body_html from public.press_releases p where position(uid in coalesce(p.body_html, '')) > 0
+    union all select f.name from public.media_favorites f where f.outlet_id = o   -- 즐겨찾기(media-favorites.sql)는 지키는 사진
   ), refs as (
     select distinct rtrim(m[1], '._/-') as tok
     from src, lateral regexp_matches(replace(replace(src.t, '%2F', '/'), '%2f', '/'),
@@ -193,7 +194,6 @@ declare
   lim integer := least(greatest(coalesce(p_limit, 100), 1), 200);
 begin
   if not public.press_cron_check(secret) then raise exception 'forbidden'; end if;
-  delete from private.media_delete_ok where ok_until < now();
   for rec in select o.id from public.outlets o where o.media_auto_delete loop
     names := names || array(
       select u.name from public.media_unused(rec.id, 'media', null) u
