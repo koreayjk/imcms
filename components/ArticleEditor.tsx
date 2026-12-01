@@ -16,7 +16,6 @@ import MediaPanel, { type LibraryImage } from './editor/MediaPanel'
 import PhotoSuggest from './editor/PhotoSuggest'
 import { loadWatermark, saveWatermark, uploadImage, type UploadedVideo, type WatermarkPref } from './editor/upload'
 import { describe, syndicate } from '@/lib/syndicate'
-import { notifyArticle } from '@/app/(main)/articles/notify'
 import PendingButton from './cms/PendingButton'
 import { deleteArticle } from '@/app/(main)/articles/actions'
 import { checkArticleLegal } from '@/app/(main)/articles/legal'
@@ -296,8 +295,7 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
       }
     }
 
-    // 승인신청이면 편집장들에게 알림 메일 (메일 설정 전이면 아무 일도 하지 않는다)
-    if (id && mode === 'review') notifyArticle(id, 'submitted').catch(() => {})
+    // 승인신청 알림 메일은 보내지 않는다 (편집장은 기사목록·회원 메뉴의 승인대기 표시로 확인한다)
 
     const livePublished = published
     if (id && livePublished && !isCopy && syndicateTo.length) {
