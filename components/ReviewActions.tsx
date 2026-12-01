@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { describe, syndicate } from '@/lib/syndicate'
-import { notifyArticle } from '@/app/(main)/articles/notify'
 import { refreshArticlePages } from '@/app/(main)/articles/refresh'
 import { trialPublish } from '@/app/(main)/articles/moderation'
 import { publishAtOrNow } from '@/lib/format'
@@ -70,7 +69,6 @@ export default function ReviewActions({ articleId, presetAt = null, hasSection =
       status: 'rejected',
       reject_reason: reason.trim(),
     }).eq('id', articleId)
-    if (!error) notifyArticle(articleId, 'rejected').catch(() => {})
     setShowReject(false)
     router.refresh()
     setLoading(false)

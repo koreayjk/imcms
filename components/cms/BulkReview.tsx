@@ -4,7 +4,6 @@ import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase'
 import { describe, syndicate } from '@/lib/syndicate'
-import { notifyArticle } from '@/app/(main)/articles/notify'
 import { refreshArticlePages } from '@/app/(main)/articles/refresh'
 import { trialPublish } from '@/app/(main)/articles/moderation'
 import { publishAtOrNow } from '@/lib/format'
@@ -91,7 +90,6 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
       const { data, error } = await supabase.from('articles').update({ status: 'rejected', reject_reason: why }).eq('id', a.id).eq('status', 'in_review').select('id')
       if (error || !data?.length) { failed.push(`“${a.title}”: ${error?.message ?? t('이미 처리된 기사입니다', 'This story has already been handled')}`); continue }
       done++
-      notifyArticle(a.id, 'rejected').catch(() => {})
     }
     setRejecting(false)
     setReason('')
