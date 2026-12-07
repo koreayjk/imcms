@@ -291,7 +291,7 @@ export async function createAiReviewArticle(id: string, length?: number): Promis
   const cats = (catRows ?? []) as { id: string; name: string }[]
   let draft
   try {
-    const result = await draftFromPressRelease({ title: r.title, text: pressTextForAi(original) || r.summary || '', source: sourceLabel(r), foreign: isForeignSource(r.source_key), us: isUsSource(r.source_key), topic: foreignTopicOf(r.source_key) ?? undefined, link: r.link, categories: cats.map((c) => c.name), length: length === 800 || length === 1000 || length === 1500 ? length : undefined })
+    const result = await draftFromPressRelease({ title: r.title, text: pressTextForAi(original) || r.summary || '', source: sourceLabel(r), foreign: isForeignSource(r.source_key), us: isUsSource(r.source_key), topic: foreignTopicOf(r.source_key) ?? undefined, link: r.link, categories: cats.map((c) => c.name), length: length === 800 || length === 1000 || length === 1500 ? length : 1000 })
     await finishAi(supabase, slot.id, result)
     draft = result.draft
   } catch (e) {
