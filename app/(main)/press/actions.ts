@@ -159,6 +159,8 @@ export async function createArticleFromPress(id: string, mode: 'raw' | 'ai', for
   let usedPhotos = 0
 
   if (mode === 'ai') {
+    // 본문이 첨부파일 안내뿐이라 글이 거의 없는 자료는 AI에게 맡기지 않는다 (AI 한도도 쓰지 않는다)
+    if ((pressTextForAi(original) || r.summary || '').replace(/\s/g, '').length < 150) redirect(`/press/${id}?error=${encodeURIComponent(t('본문이 너무 짧아(첨부파일로만 내용이 있는 자료) AI 기사로 만들 수 없습니다. 원문을 확인해 직접 쓰거나 건너뛰어 주세요.', 'The release body is too short (details only in an attachment) to build an AI story. Check the original or skip it.'))}`)
     // 이번 달 AI 사용 한도 확인 (요금제별, 초안·법적 검수 합계). 한도를 다 쓰면 원문 그대로 만들기만 된다
     const slot = await reserveAi(supabase, outletId)
     if (!slot.ok) {
@@ -274,6 +276,9 @@ export async function createAiReviewArticle(id: string, length?: number): Promis
   if ((data as PressRelease).quality === 'poor') return { ok: false, id, title: (data as PressRelease).title, error: t('글이 짧거나 사진이 없어 기사로 만들기에 부족한 자료입니다.', 'This release is too short or has no photo to build a story from.') }
   const r = await ensureFullBody(supabase, data as PressRelease)
   const original = r.body_html?.trim() || `<p>${escapeHtml(r.summary ?? '')}</p>`
+  // 본문이 첨부파일 안내뿐이라 글이 거의 없는 자료는 AI에게 맡기지 않는다 (자동 작성과 같은 기준 150자). AI 한도도 쓰지 않는다
+  const srcText = pressTextForAi(original) || r.summary || ''
+  if (srcText.replace(/\s/g, '').length < 150) return { ok: false, id, title: r.title, error: t('본문이 너무 짧습니다(첨부파일로만 내용이 있는 자료). 원문을 확인해 직접 쓰거나 건너뛰어 주세요.', 'The release body is too short (details only in an attachment). Check the original or skip it.') }
 
   const slot = await reserveAi(supabase, outletId)
   if (!slot.ok) {
@@ -286,7 +291,7 @@ export async function createAiReviewArticle(id: string, length?: number): Promis
   const cats = (catRows ?? []) as { id: string; name: string }[]
   let draft
   try {
-    const result = await draftFromPressRelease({ title: r.title, text: pressTextForAi(original) || r.summary || '', source: sourceLabel(r), foreign: isForeignSource(r.source_key), us: isUsSource(r.source_key), topic: foreignTopicOf(r.source_key) ?? undefined, link: r.link, categories: cats.map((c) => c.name), length: length === 800 || length === 1000 || length === 1500 ? length : undefined })
+    const result = await draftFromPressRelease({ title: r.title, text: pressTextForAi(original) || r.summary || '', source: sourceLabel(r), foreign: isForeignSource(r.source_key), us: isUsSource(r.source_key), topic: foreignTopicOf(r.source_key) ?? undefined, link: r.link, categories: cats.map((c) => c.name), length: length === 800 || length === 1000 || length === 1500 ? length : 1000 })
     await finishAi(supabase, slot.id, result)
     draft = result.draft
   } catch (e) {

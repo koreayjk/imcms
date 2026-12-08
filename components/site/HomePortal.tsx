@@ -111,12 +111,15 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
         {picks.length > 0 && (
           <section aria-labelledby="pick-title" className="border-b border-rule py-5">
             <h2 id="pick-title" className="mb-3 text-[16px] font-bold tracking-[-0.02em] text-gold-ink">{t.pick}</h2>
-            <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4 lg:gap-x-5">
               {picks.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/news/${a.id}`} className="headline-link group block border-l-2 border-rule pl-3 hover:border-gold">
-                    <CategoryLabel article={a} />
-                    <p className="headline-text mt-0.5 line-clamp-2 text-[14.5px] font-semibold leading-[1.45]">{a.title}</p>
+                  <Link href={`/news/${a.id}`} className="headline-link group block">
+                    <Thumb sizes="(max-width: 1023px) 50vw, 280px" src={a.thumbnail_url} alt="" ratio="16 / 10" />
+                    <div className="mt-2">
+                      <CategoryLabel article={a} />
+                      <p className="headline-text mt-0.5 line-clamp-2 text-[14.5px] font-semibold leading-[1.45]">{a.title}</p>
+                    </div>
                   </Link>
                 </li>
               ))}

@@ -224,7 +224,7 @@ export async function runAutoArticle(supabase: SupabaseClient, secret: string, o
   const counting = opts.count !== false
   // 승인 없이 발행하는 매체(publish_hour)는 본문 500자 이상·사진 필수 (미달이면 그 보도자료는 건너뛰고 다음 후보로)
   const autoPublish = p.cfg.publish_hour != null
-  const MIN_PUBLISH_CHARS = 500
+  const MIN_PUBLISH_CHARS = 900
   if (counting) {
     const { data: left } = await supabase.rpc('auto_press_ai_left', { secret, p_outlet: outletId })
     const l = left as { limit: number | null; used: number; overage: boolean } | null
@@ -286,7 +286,7 @@ export async function runAutoArticle(supabase: SupabaseClient, secret: string, o
 
       // 2) AI 기사
       const left = 52_000 - (Date.now() - started)
-      const dr = await draftWithModel(model.id, { title: r.title, text, source: sourceLabel(r), foreign: isForeignSource(r.source_key), us: isUsSource(r.source_key), topic: foreignTopicOf(r.source_key) ?? undefined, link: r.link, categories: selectableCategories(p).map((c) => c.name), ...(autoPublish && !english ? { length: 800 } : {}) }, Math.min(30_000, left - 18_000))
+      const dr = await draftWithModel(model.id, { title: r.title, text, source: sourceLabel(r), foreign: isForeignSource(r.source_key), us: isUsSource(r.source_key), topic: foreignTopicOf(r.source_key) ?? undefined, link: r.link, categories: selectableCategories(p).map((c) => c.name), ...(!english ? { length: 1000 } : {}) }, Math.min(30_000, left - 18_000))
       const draft: AiDraft = dr.draft
       let cost = dr.costUsd
 
