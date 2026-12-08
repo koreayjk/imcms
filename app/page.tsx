@@ -115,7 +115,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // 오른쪽 광고(최대 20개)가 길어지면 왼쪽 빈자리에 채울 덤 기사 (화면에서 오른쪽 높이에 맞춰 연다. 기사가 모자라면 있는 만큼만)
   // 이슈 PICK(4)·포토뉴스(12): 편집판에서 비워 둔 자리는 아직 홈에 안 나온 최신 기사로 자동 배치
   //   이슈 PICK은 사진 있는 기사 먼저. 포토뉴스는 사진 있는 기사만 (사진 없는 고정 기사는 뺀다)
-  const picks = fill(pinned.pick, hasImage)
+  //   이슈 PICK은 사진 있는 기사만 (사진 없는 고정 기사는 빼고, 빈 자리는 사진 있는 최신 기사로 채운다)
+  const picks = pinned.pick.map((a) => (a && hasImage(a) ? a : take(1, hasImage)[0] ?? null)).filter((a): a is PublicArticle => !!a)
   const pinnedPhotos = pinned.photo.filter((a): a is PublicArticle => !!a)
   const photos = [...pinnedPhotos.filter(hasImage), ...take(Math.max(0, pinned.photo.length - pinnedPhotos.length), hasImage)]
   const photoBand = photos.length > 0 ? (
