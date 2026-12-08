@@ -217,7 +217,7 @@ export default async function UsersPage(props: { searchParams: Promise<{ error?:
                         <option value="reporter">{roleLabel('reporter', lang)}</option><option value="editor">{roleLabel('editor', lang)}</option><option value="admin">{roleLabel('admin', lang)}</option>
                         {isSuper && <option value="staff">{t('IM 뉴스룸 매니저', 'IM Newsroom Manager')}</option>}
                       </select>
-                      <select name="outlet_id" defaultValue={(u.requested_outlet_id && outlets.some((o) => o.id === u.requested_outlet_id) ? u.requested_outlet_id : outletId) ?? ''} aria-label={t('매체', 'Outlet')} className="min-w-0 max-w-full rounded border border-line px-2 py-1.5 text-[13px]">
+                      <select name="outlet_id" defaultValue={u.requested_outlet_id && outlets.some((o) => o.id === u.requested_outlet_id) ? u.requested_outlet_id : ''} aria-label={t('매체', 'Outlet')} className="min-w-0 max-w-full rounded border border-line px-2 py-1.5 text-[13px]">
                         <option value="">{t('매체 선택', 'Choose an outlet')}</option>
                         {outlets.map((o) => <option key={o.id} value={o.id}>{o.group ? `${o.group} · ` : ''}{o.name}</option>)}
                       </select>
