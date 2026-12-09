@@ -305,7 +305,8 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
         {/* ── 주요뉴스 + 많이 본 뉴스 ── */}
         <div data-fit-grid className="grid grid-cols-1 gap-10 py-8 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <section id="major" className="scroll-mt-28">
+          {/* lg:self-start: 격자가 왼쪽 칸을 오른쪽 칸 높이까지 늘리면 AsideFill이 "왼쪽이 길다"고 잘못 재어 기사 아래가 빈다. 내용 높이만 재도록 늘리지 않는다 */}
+          <section id="major" className="scroll-mt-28 lg:self-start">
             <SectionHeading title={t.majorShort} lang={L} />
             <FitRows min={Math.ceil(major.length / 3)} className="lg:[&>*+*]:mt-8">
               {Array.from({ length: Math.ceil((major.length + majorMore.length) / 3) }, (_, r) => [...major, ...majorMore].slice(r * 3, r * 3 + 3)).map((row) => (
