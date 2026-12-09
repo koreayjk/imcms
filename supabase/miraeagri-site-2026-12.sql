@@ -14,3 +14,7 @@ update outlets
 update home_layouts
    set layout = jsonb_set(jsonb_set(layout, '{logoBlock,title}', '"협력 기관"'::jsonb), '{logoBlock,cols}', '4'::jsonb)
  where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d';
+
+-- 하단 정보의 "대표: 최재혁"을 비운다 (발행인 최재혁·편집인·청소년보호책임자 김유진 표기는 그대로)
+update outlets set site = jsonb_set(site, '{legal,ceo}', '""'::jsonb)
+ where id = '020d226e-edea-4e08-a7d9-ba45bffba46d' and site->'legal'->>'ceo' = '최재혁';
