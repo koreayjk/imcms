@@ -33,7 +33,7 @@ export default function SiteHeader({ site, current }: Props) {
             <LangSwitch site={site} />
             <a href={`${mail}?subject=${encodeURIComponent(t.tipSubject)}`} className="hover:text-brand">{t.tip}</a>
             <a href={adsHref} className="hover:text-brand">{t.ads}</a>
-            <Link href="/login" className="hover:text-brand">{t.login}</Link>
+            {!site.hideLogin && <Link href="/login" className="hover:text-brand">{t.login}</Link>}
           </nav>
         </div>
       </div>

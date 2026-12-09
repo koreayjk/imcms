@@ -129,7 +129,7 @@ export default function MobileHeader({ site, current }: Props) {
             <div className="flex items-center justify-between bg-white py-3 pl-4 pr-2">
               <Logo site={site} size="sm" />
               <div className="flex items-center">
-                <Link href="/login" aria-label={t.login} className="grid h-11 w-11 place-items-center text-body"><UserIcon /></Link>
+                {!site.hideLogin && <Link href="/login" aria-label={t.login} className="grid h-11 w-11 place-items-center text-body"><UserIcon /></Link>}
                 <button type="button" onClick={() => setOpen(false)} aria-label={t.closeMenu} className="grid h-11 w-11 place-items-center text-body">
                   <CloseIcon />
                 </button>

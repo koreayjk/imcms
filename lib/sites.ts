@@ -54,6 +54,8 @@ export type SiteConfig = {
   // 오픈 준비 중 스위치와 상관없이 홈페이지 설정에 저장된 검색 노출 값 (예약 오픈 시각이 지나면 이 값이 쓰인다)
   openIndexable?: boolean
   // 홈페이지 맨 아래에 오른쪽에서 왼쪽으로 흐르는 로고 띠 (협력·후원·제휴 기관)
+  // 홈페이지 위쪽 '편집국 로그인' 링크를 숨긴다 (고객이 원하는 매체만. 편집국 주소로는 그대로 로그인한다)
+  hideLogin?: boolean
   logoStrip?: LogoStrip
   // 머리글 로고 양옆 기관 배너 (PC). 있으면 로고를 가운데에 두고 메뉴를 로고 아래 줄로 내린다
   headerBanners?: HeaderBanners
@@ -290,6 +292,8 @@ export type OutletSiteSettings = {
   comingSoon?: boolean
   openAt?: string
   openTz?: string
+  // 홈페이지 위쪽 '편집국 로그인' 링크를 숨긴다 (고객이 원하는 매체만. 편집국 주소로는 그대로 로그인한다)
+  hideLogin?: boolean
   logoStrip?: LogoStrip
   headerBanners?: HeaderBanners
   socials?: SocialLink[]
@@ -449,6 +453,7 @@ export function buildSite(o: OutletRow, cats: CategoryRow[], preview = false): S
     openTz: s.openTz,
     openIndexable: s.indexable ?? code?.indexable ?? false,
     logoStrip: cleanLogoStrip(s.logoStrip),
+    hideLogin: s.hideLogin === true,
     headerBanners: cleanHeaderBanners(s.headerBanners),
     socials: cleanSocials(s.socials),
     socialsTitle: cleanSocialsTitle(s.socialsTitle),

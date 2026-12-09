@@ -26,12 +26,9 @@ export default function SiteFooter({ site }: { site: SiteConfig }) {
           {POLICIES.map((p) => (
             <Link key={p.slug} href={`/policy/${p.slug}`} className={p.slug === 'privacy' ? 'font-bold text-body hover:text-brand' : 'hover:text-brand'}>{en ? p.titleEn : p.title}</Link>
           ))}
-          {l.email && (
-            <>
-              <a href={`${mail}?subject=${encodeURIComponent(t.tipSubject)}`} className="font-semibold text-body hover:text-brand">{t.tip}</a>
-              <a href={adsHref} className="font-semibold text-body hover:text-brand">{t.ads}</a>
-            </>
-          )}
+          {l.email && <a href={`${mail}?subject=${encodeURIComponent(t.tipSubject)}`} className="font-semibold text-body hover:text-brand">{t.tip}</a>}
+          {/* 광고문의는 홈페이지 양식으로 받으므로, 이메일을 적지 않은 매체도 보인다 */}
+          {(l.email || site.outletId) && <a href={adsHref} className="font-semibold text-body hover:text-brand">{t.ads}</a>}
         </nav>
       </div>
 
