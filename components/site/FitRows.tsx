@@ -6,8 +6,9 @@ import { Children, cloneElement, isValidElement, useEffect, useRef, type CSSProp
 //   서버가 기사를 넉넉히 그려 두고, 처음 `min`줄만 항상 보이며 나머지는 오른쪽 칸 높이에 들어가는 만큼만 연다.
 //   휴대폰·작은 화면(오른쪽 칸이 아래로 내려오는 화면)에서는 처음 `min`줄만 보인다.
 //   바깥 격자에 data-fit-grid, 오른쪽 칸에 data-fit-side 를 달아 둔다.
-export default function FitRows({ children, min, as: Tag = 'div', className = '' }: {
-  children: ReactNode; min: number; as?: 'div' | 'ul'; className?: string
+export default function FitRows({ children, min, minWide, as: Tag = 'div', className = '' }: {
+  // minWide: 넓은 화면(PC)에서는 적어도 이만큼 줄을 보여 준다 (오른쪽이 짧아도 왼쪽이 휑하지 않게). 작은 화면은 min 그대로
+  children: ReactNode; min: number; minWide?: number; as?: 'div' | 'ul'; className?: string
 }) {
   const ref = useRef<HTMLDivElement & HTMLUListElement>(null)
   const rows = Children.toArray(children)
@@ -19,14 +20,15 @@ export default function FitRows({ children, min, as: Tag = 'div', className = ''
     const wide = window.matchMedia('(min-width: 1024px)')
     const fit = () => {
       const kids = Array.from(box.children) as HTMLElement[]
-      kids.forEach((k, i) => { k.style.display = i < min ? '' : 'none' })
+      const base = wide.matches ? Math.max(min, minWide ?? 0) : min
+      kids.forEach((k, i) => { k.style.display = i < base ? '' : 'none' })
       if (!side || !wide.matches) return
       // 오른쪽 칸은 스크롤을 따라다니므로(sticky) 현재 위치가 아니라 격자 맨 위 + 그 칸의 높이로 잰다
       const grid = box.closest('[data-fit-grid]') as HTMLElement | null
       const limit = grid ? grid.getBoundingClientRect().top + parseFloat(getComputedStyle(grid).paddingTop || '0') + side.offsetHeight - (side.querySelector<HTMLElement>('[data-fit-filler]')?.offsetHeight ?? 0) : side.getBoundingClientRect().bottom
       // 오른쪽 칸 끝까지 왼쪽이 닿을 때까지 줄을 더 연다 (마지막 줄이 조금 넘쳐도 된다 — 오른쪽 칸은 스크롤을 따라다녀 빈 곳이 보이지 않는다)
-      let last = kids[Math.min(min, kids.length) - 1]
-      for (let i = min; i < kids.length; i++) {
+      let last = kids[Math.min(base, kids.length) - 1]
+      for (let i = base; i < kids.length; i++) {
         if (last && last.getBoundingClientRect().bottom >= limit - 8) {
           for (let j = i; j < kids.length; j++) kids[j].style.display = 'none'
           break
@@ -40,7 +42,7 @@ export default function FitRows({ children, min, as: Tag = 'div', className = ''
     if (side) ro.observe(side)
     wide.addEventListener('change', fit)
     return () => { ro.disconnect(); wide.removeEventListener('change', fit) }
-  }, [min, rows.length])
+  }, [min, minWide, rows.length])
 
   return (
     <Tag ref={ref} className={className}>
