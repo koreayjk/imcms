@@ -8,6 +8,7 @@ import { getT } from '@/lib/cms-t'
 import { findPressSource, foreignTopicOf, isForeignSource, isUsSource } from '@/lib/press-sources'
 import { MANUAL_SOURCE, ensureFullBody, escapeHtml, htmlToText, pressTextForAi, refreshPress, sourceLabel, textToParagraphs, type PressRelease } from '@/lib/press'
 import { isNonPhotoImage } from '@/lib/press-quality'
+import { draftBlocks } from '@/lib/ai-body'
 import { AiDraftError, draftFromPressRelease } from '@/lib/ai-draft'
 import { aiLimitMessage, finishAi, releaseAi, reserveAi } from '@/lib/ai-usage'
 import { duplicateNotes } from '@/lib/duplicate-check'
@@ -175,7 +176,7 @@ export async function createArticleFromPress(id: string, mode: 'raw' | 'ai', for
       const draft = result.draft
       title = draft.title
       excerpt = draft.subtitle || excerpt
-      const paras = draft.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`)
+      const paras = draftBlocks(draft.paragraphs, draft.tables)
       // 원문 사진은 첫 문단 뒤에 그대로 둔다
       // 미국 출처 사진은 기자가 쓸 수 있다고 확인해 체크한 것만 넣는다 (저작권: 체크하지 않은 사진은 기사에 넣지 않는다)
       const picked = (form?.getAll('photo') ?? []).map(String)
@@ -301,7 +302,7 @@ export async function createAiReviewArticle(id: string, length?: number): Promis
 
   const kind = findPressSource(r.source_key)?.kind
   const photosOk = !isForeignSource(r.source_key) && (kind === 'gov' || kind === 'newswire')
-  const paras = draft.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`)
+  const paras = draftBlocks(draft.paragraphs, draft.tables)
   const blocks = photosOk ? photoBlocks(original) : []
   let body = [paras[0], ...blocks, ...paras.slice(1)].join('')
   let thumbnail: string | null = null
