@@ -1,7 +1,7 @@
 -- 기사 영어 번역 (Supabase SQL 에디터에서 1회 실행. 여러 번 실행해도 된다)
 --   · article_translations: 기사마다 언어별 번역(제목·부제·본문). 홈페이지의 "한글 | English" 버튼을 누르면 이 번역이 보인다
 --   · 번역 대상 매체는 outlets.site.translate = {"langs":["en"], "name":"…", "sections":{"slug":"English name"}, "description":"…"} 로 정한다
---   · 1분마다 /api/cron/translate 가 번역이 없거나(또는 기사가 고쳐져 번역이 낡은) 발행 기사를 AI로 번역해 저장한다 (한 번에 여러 건)
+--   · 5분마다 /api/cron/translate 가 번역이 없거나(또는 기사가 고쳐져 번역이 낡은) 발행 기사를 AI로 번역해 저장한다 (한 번에 여러 건)
 --   · 실패한 기사는 3번까지 다시 시도하고 멈춘다 (error 칸에 이유)
 
 create table if not exists article_translations (
@@ -69,11 +69,11 @@ grant execute on function public.translate_pending(text, int) to anon, authentic
 grant execute on function public.translate_save(text, uuid, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.translate_fail(text, uuid, text) to anon, authenticated;
 
--- 1분마다 번역 서버를 깨운다
+-- 5분마다 번역 서버를 깨운다 (원래 1분마다였다. Vercel CDN 요청을 줄이려고 2026-12에 5분으로 바꿨다. 운영 DB에는 cron.alter_job(19, schedule := '*/5 * * * *')로 적용함)
 select cron.unschedule(jobid) from cron.job where jobname = 'translate-articles';
 select cron.schedule(
   'translate-articles',
-  '* * * * *',
+  '*/5 * * * *',
   $$
   select net.http_get(
     url := 'https://imcms.vercel.app/api/cron/translate',
