@@ -8,7 +8,7 @@ import { notifyArticle } from '@/app/(main)/articles/notify'
 import { refreshArticlePages } from '@/app/(main)/articles/refresh'
 import { trialPublish } from '@/app/(main)/articles/moderation'
 import { publishAtOrNow } from '@/lib/format'
-import { deleteArticles } from '@/app/(main)/articles/actions'
+import { deleteArticles, archiveArticles } from '@/app/(main)/articles/actions'
 import { useT } from './CmsLang'
 
 // 기사목록에서 기사를 골라 한꺼번에 처리한다
@@ -36,6 +36,7 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
   // 발행할 수 있는 기사: 승인신청 + 보관 (보관 기사는 다시 발행으로 돌릴 수 있다)
   const publishable = picked.filter((i) => i.status === 'in_review' || i.status === 'archived')
   const deletable = picked.filter((i) => i.canDelete)
+  const archivable = picked.filter((i) => i.canDelete && i.status !== 'archived')
   const skipped = (n: number, what: 'publish') => (n ? t(`\n승인신청·보관 상태가 아닌 ${n}건은 ${what === 'publish' ? '발행' : ''}하지 않고 그대로 둡니다.`, `\n${n} ${n === 1 ? 'story' : 'stories'} not in “In review” or “Archived” status will be left as is and not ${what === 'publish' ? 'published' : ''}.`) : '')
 
   async function approve() {
@@ -120,6 +121,20 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
     finish(t(`${r.deleted}건을 삭제했습니다.`, `Deleted ${r.deleted} ${r.deleted === 1 ? 'story' : 'stories'}.`), r.failed, [])
   }
 
+  async function archive() {
+    if (!archivable.length) { window.alert(t('보관할 수 있는 기사가 없습니다. 이미 보관 중이거나 남이 쓴 기사입니다.', 'There are no stories to archive. They are already archived or written by others.')); return }
+    const live = archivable.filter((i) => i.status === 'published').length
+    const msg = [
+      t(`선택한 기사 ${archivable.length}건을 보관할까요?`, `Archive the ${archivable.length} selected ${archivable.length === 1 ? 'story' : 'stories'}?`),
+      t('삭제되지 않고 비공개로 남으며, 보관 탭에서 다시 볼 수 있습니다.', 'They are kept but hidden from the site, and can be found in the Archived tab.'),
+      live ? t(`발행된 ${live}건은 홈페이지에서 바로 내려갑니다.`, `${live} published ${live === 1 ? 'story' : 'stories'} will be taken down from the site immediately.`) : '',
+    ].filter(Boolean).join('\n')
+    if (!window.confirm(msg)) return
+    setBusy(t(`보관 중 (${archivable.length}건)`, `Archiving (${archivable.length})`))
+    const r = await archiveArticles(archivable.map((i) => i.id)).catch((e) => ({ archived: 0, failed: [e instanceof Error ? e.message : t('오류', 'Error')] }))
+    finish(t(`${r.archived}건을 보관했습니다.`, `Archived ${r.archived} ${r.archived === 1 ? 'story' : 'stories'}.`), r.failed, [])
+  }
+
   function finish(head: string, failed: string[], notes: string[]) {
     setBusy(null)
     setSelected(new Set())
@@ -141,7 +156,7 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
             />
             {t('전체 선택', 'Select all')}
           </label>
-          <span className="min-w-0 text-muted">{canReview ? <>{t('기사를 골라 한꺼번에 승인·반려·삭제', 'Select stories to approve, reject or delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다 (승인·발행은 승인신청·보관 기사, 반려는 승인신청 기사만)', ' (approve applies to stories in review or archived, reject to stories in review only)')}</span></> : <>{t('기사를 골라 한꺼번에 삭제', 'Select stories to delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다', '')}</span></>}</span>
+          <span className="min-w-0 text-muted">{canReview ? <>{t('기사를 골라 한꺼번에 승인·반려·보관·삭제', 'Select stories to approve, reject, archive or delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다 (승인·발행은 승인신청·보관 기사, 반려는 승인신청 기사만)', ' (approve applies to stories in review or archived, reject to stories in review only)')}</span></> : <>{t('기사를 골라 한꺼번에 보관·삭제', 'Select stories to archive or delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다', '')}</span></>}</span>
         </div>
       )}
       {children}
@@ -169,6 +184,7 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
               <>
                 <span className="mr-auto text-[13.5px]"><strong className="tabular-nums">{picked.length}</strong>{t('건 선택', ' selected')}</span>
                 <button type="button" onClick={() => setSelected(new Set())} disabled={!!busy} className="hidden whitespace-nowrap text-[13px] text-muted hover:text-ink sm:inline">{t('선택 해제', 'Clear selection')}</button>
+                <button type="button" onClick={archive} disabled={!!busy} className="whitespace-nowrap rounded border border-line px-3 py-2 text-sm text-muted hover:border-ink hover:text-ink md:px-4">{t('보관', 'Archive')}{archivable.length ? ` ${archivable.length}` : ''}</button>
                 <button type="button" onClick={remove} disabled={!!busy} className="whitespace-nowrap rounded border border-line px-3 py-2 text-sm text-muted hover:border-danger/40 hover:text-danger md:px-4">{t('삭제', 'Delete')}{deletable.length ? ` ${deletable.length}` : ''}</button>
                 {canReview && <>
                   <button type="button" onClick={startReject} disabled={!!busy} className="whitespace-nowrap rounded border border-danger/40 px-3 py-2 text-sm text-danger hover:bg-danger/5 md:px-4">{t('반려', 'Reject')}{reviewable.length ? ` ${reviewable.length}` : ''}</button>
