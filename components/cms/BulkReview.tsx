@@ -33,20 +33,22 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
   const some = !all && items.some((i) => selected.has(i.id))
   const picked = items.filter((i) => selected.has(i.id))
   const reviewable = picked.filter((i) => i.status === 'in_review')
+  // 발행할 수 있는 기사: 승인신청 + 보관 (보관 기사는 다시 발행으로 돌릴 수 있다)
+  const publishable = picked.filter((i) => i.status === 'in_review' || i.status === 'archived')
   const deletable = picked.filter((i) => i.canDelete)
-  const skipped = (n: number, what: 'publish') => (n ? t(`\n승인신청 상태가 아닌 ${n}건은 ${what === 'publish' ? '발행' : ''}하지 않고 그대로 둡니다.`, `\n${n} ${n === 1 ? 'story' : 'stories'} not in “In review” status will be left as is and not ${what === 'publish' ? 'published' : ''}.`) : '')
+  const skipped = (n: number, what: 'publish') => (n ? t(`\n승인신청·보관 상태가 아닌 ${n}건은 ${what === 'publish' ? '발행' : ''}하지 않고 그대로 둡니다.`, `\n${n} ${n === 1 ? 'story' : 'stories'} not in “In review” or “Archived” status will be left as is and not ${what === 'publish' ? 'published' : ''}.`) : '')
 
   async function approve() {
-    if (!reviewable.length) { window.alert(t('고른 기사 중 승인신청 기사가 없습니다. 승인·반려는 승인신청 기사만 할 수 있습니다.', 'None of the selected stories are in review. Only stories in review can be approved or rejected.')); return }
-    const noSection = reviewable.filter((i) => !i.hasSection)
-    const ok = reviewable.filter((i) => i.hasSection)
+    if (!publishable.length) { window.alert(t('고른 기사 중 승인신청·보관 기사가 없습니다. 승인·발행은 승인신청 기사와 보관 기사만 할 수 있습니다.', 'None of the selected stories are in review or archived. Only those can be approved and published.')); return }
+    const noSection = publishable.filter((i) => !i.hasSection)
+    const ok = publishable.filter((i) => i.hasSection)
     if (!ok.length) { window.alert(t('섹션이 정해지지 않은 기사는 발행할 수 없습니다. 수정 화면에서 섹션을 고른 뒤 승인해 주세요.', 'Stories without a section cannot be published. Choose a section on the edit screen, then approve.')); return }
     const later = ok.filter((i) => i.publishedAt && Date.parse(i.publishedAt) > Date.now()).length
     const msg = [
       t(`선택한 기사 ${ok.length}건을 승인하고 발행할까요?`, `Approve and publish the ${ok.length} selected ${ok.length === 1 ? 'story' : 'stories'}?`),
       later ? t(`그중 ${later}건은 기자가 정한 발행 일시로 예약 발행됩니다.`, `${later} of them will be scheduled for the publish time the reporter set.`) : '',
       noSection.length ? t(`섹션이 없는 ${noSection.length}건은 빼고 처리합니다.`, `${noSection.length} without a section will be skipped.`) : '',
-    ].filter(Boolean).join('\n') + skipped(picked.length - reviewable.length, 'publish')
+    ].filter(Boolean).join('\n') + skipped(picked.length - publishable.length, 'publish')
     if (!window.confirm(msg)) return
 
     const supabase = createClient()
@@ -65,7 +67,7 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
           published_at: publishAtOrNow(a.publishedAt),
           reviewed_by: user?.id ?? null,
           reject_reason: null,
-        }).eq('id', a.id).eq('status', 'in_review').select('id')
+        }).eq('id', a.id).in('status', ['in_review', 'archived']).select('id')
         if (error || !data?.length) { failed.push(`“${a.title}”: ${error?.message ?? t('이미 처리된 기사입니다', 'This story has already been handled')}`); continue }
       }
       done.push(a.id)
@@ -139,7 +141,7 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
             />
             {t('전체 선택', 'Select all')}
           </label>
-          <span className="min-w-0 text-muted">{canReview ? <>{t('기사를 골라 한꺼번에 승인·반려·삭제', 'Select stories to approve, reject or delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다 (승인·반려는 승인신청 기사만)', ' (approve and reject apply to stories in review only)')}</span></> : <>{t('기사를 골라 한꺼번에 삭제', 'Select stories to delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다', '')}</span></>}</span>
+          <span className="min-w-0 text-muted">{canReview ? <>{t('기사를 골라 한꺼번에 승인·반려·삭제', 'Select stories to approve, reject or delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다 (승인·발행은 승인신청·보관 기사, 반려는 승인신청 기사만)', ' (approve applies to stories in review or archived, reject to stories in review only)')}</span></> : <>{t('기사를 골라 한꺼번에 삭제', 'Select stories to delete in bulk')}<span className="hidden sm:inline">{t('할 수 있습니다', '')}</span></>}</span>
         </div>
       )}
       {children}
@@ -170,7 +172,7 @@ export function BulkReview({ items, canReview = false, moderated = false, childr
                 <button type="button" onClick={remove} disabled={!!busy} className="whitespace-nowrap rounded border border-line px-3 py-2 text-sm text-muted hover:border-danger/40 hover:text-danger md:px-4">{t('삭제', 'Delete')}{deletable.length ? ` ${deletable.length}` : ''}</button>
                 {canReview && <>
                   <button type="button" onClick={startReject} disabled={!!busy} className="whitespace-nowrap rounded border border-danger/40 px-3 py-2 text-sm text-danger hover:bg-danger/5 md:px-4">{t('반려', 'Reject')}{reviewable.length ? ` ${reviewable.length}` : ''}</button>
-                  <button type="button" onClick={approve} disabled={!!busy} className="btn-publish whitespace-nowrap !px-3 md:!px-4">{busy ?? `${t('승인·발행', 'Approve & publish')}${reviewable.length ? ` ${reviewable.length}` : ''}`}</button>
+                  <button type="button" onClick={approve} disabled={!!busy} className="btn-publish whitespace-nowrap !px-3 md:!px-4">{busy ?? `${t('승인·발행', 'Approve & publish')}${publishable.length ? ` ${publishable.length}` : ''}`}</button>
                 </>}
                 {!canReview && busy && <span className="text-[13px] text-muted">{busy}</span>}
               </>
