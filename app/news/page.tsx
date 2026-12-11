@@ -39,7 +39,7 @@ export default async function AllNewsPage(props: Props) {
       <div className="border-b border-rule bg-soft">
         <div className="mx-auto max-w-[1200px] px-4 py-6 lg:py-8">
           <nav className="text-[12px] text-sub" aria-label={t.breadcrumb}>
-            <Link href="/" className="hover:text-brand">{t.home}</Link>
+            <Link prefetch={false} href="/" className="hover:text-brand">{t.home}</Link>
             <span className="mx-1.5">›</span>
             <span>{t.allNews}</span>
           </nav>
@@ -62,9 +62,9 @@ export default async function AllNewsPage(props: Props) {
 
           {pages > 1 && (
             <nav className="mt-8 flex flex-wrap justify-center gap-1" aria-label={t.pages}>
-              {page > 1 && <Link href={`/news${page > 2 ? `?page=${page - 1}` : ''}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.prev}</Link>}
+              {page > 1 && <Link prefetch={false} href={`/news${page > 2 ? `?page=${page - 1}` : ''}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.prev}</Link>}
               {nums.map((p) => (
-                <Link
+                <Link prefetch={false}
                   key={p}
                   href={`/news${p > 1 ? `?page=${p}` : ''}`}
                   aria-current={p === page ? 'page' : undefined}
@@ -75,7 +75,7 @@ export default async function AllNewsPage(props: Props) {
                   {p}
                 </Link>
               ))}
-              {page < pages && <Link href={`/news?page=${page + 1}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.next}</Link>}
+              {page < pages && <Link prefetch={false} href={`/news?page=${page + 1}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.next}</Link>}
             </nav>
           )}
         </div>

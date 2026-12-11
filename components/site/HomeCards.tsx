@@ -39,7 +39,7 @@ function Chip({ a, light = false }: { a: PublicArticle; light?: boolean }) {
 
 function Card({ a, lang, tz, excerpt = false }: { a: PublicArticle; lang: SiteConfig['lang']; tz?: string; excerpt?: boolean }) {
   return (
-    <Link href={`/news/${a.id}`} className="headline-link group block">
+    <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
       <Thumb sizes="(max-width: 1023px) 80vw, 380px" src={a.thumbnail_url} alt="" ratio="16 / 10" className="rounded-xl" />
       <div className="mt-3.5">
         <Chip a={a} />
@@ -55,7 +55,7 @@ function RowHead({ title, href, more }: { title: string; href?: string; more: st
   return (
     <div className="mb-5 flex items-end justify-between gap-3">
       <h2 className="text-[24px] font-extrabold tracking-[-0.03em] text-body sm:text-[26px]">{title}</h2>
-      {href && <Link href={href} className="flex-shrink-0 rounded-full border border-rule px-3.5 py-1.5 text-[12.5px] font-semibold text-sub hover:border-brand hover:text-brand">{more} →</Link>}
+      {href && <Link prefetch={false} href={href} className="flex-shrink-0 rounded-full border border-rule px-3.5 py-1.5 text-[12.5px] font-semibold text-sub hover:border-brand hover:text-brand">{more} →</Link>}
     </div>
   )
 }
@@ -72,7 +72,7 @@ export default function HomeCards({ site, headline, subTops, underHeadline, majo
       <section aria-label={t.topStories} className="pt-5 lg:pt-7">
         {(() => {
           const hero = (h: PublicArticle) => (
-            <Link href={`/news/${h.id}`} className="headline-link group relative block overflow-hidden rounded-2xl">
+            <Link prefetch={false} href={`/news/${h.id}`} className="headline-link group relative block overflow-hidden rounded-2xl">
               <div className="hs-photo overflow-hidden"><Thumb sizes="(max-width: 1023px) 100vw, 1200px" src={h.thumbnail_url} alt={h.title} ratio="16 / 10" className="lg:!aspect-[21/9]" /></div>
               <div className="hs-text absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent px-5 pb-5 pt-24 text-white sm:px-9 sm:pb-8">
                 <Chip a={h} light />
@@ -101,7 +101,7 @@ export default function HomeCards({ site, headline, subTops, underHeadline, majo
           <h2 id="pick-title" className="mb-3 text-[15px] font-extrabold text-gold-ink">{t.pick}</h2>
           <ul className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {picks.map((a) => (
-              <li key={a.id}><Link href={`/news/${a.id}`} className="headline-text line-clamp-2 text-[14.5px] font-semibold leading-[1.45] hover:underline underline-offset-2">{a.title}</Link></li>
+              <li key={a.id}><Link prefetch={false} href={`/news/${a.id}`} className="headline-text line-clamp-2 text-[14.5px] font-semibold leading-[1.45] hover:underline underline-offset-2">{a.title}</Link></li>
             ))}
           </ul>
         </section>
@@ -119,7 +119,7 @@ export default function HomeCards({ site, headline, subTops, underHeadline, majo
           <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {mostViewed.slice(0, 5).map((a, i) => (
               <li key={a.id}>
-                <Link href={`/news/${a.id}`} className="group block h-full rounded-xl border border-rule p-4 transition-colors hover:border-brand">
+                <Link prefetch={false} href={`/news/${a.id}`} className="group block h-full rounded-xl border border-rule p-4 transition-colors hover:border-brand">
                   <span className="text-[26px] font-extrabold leading-none text-brand">{i + 1}</span>
                   <span className="mt-2 line-clamp-3 block text-[14.5px] font-semibold leading-[1.5] group-hover:underline underline-offset-2">{a.title}</span>
                 </Link>

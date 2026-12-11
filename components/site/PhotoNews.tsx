@@ -62,12 +62,12 @@ export default function PhotoNews({ items, title, color, prevLabel, nextLabel, m
       >
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-[18px] font-extrabold tracking-[0.02em] text-white">{title}</h2>
-          <Link href={moreHref} className="shrink-0 rounded-full border border-white/60 px-3 py-1 text-[12.5px] font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{moreLabel ?? '더보기'} +</Link>
+          <Link prefetch={false} href={moreHref} className="shrink-0 rounded-full border border-white/60 px-3 py-1 text-[12.5px] font-semibold text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">{moreLabel ?? '더보기'} +</Link>
         </div>
         <ul ref={box} onScroll={measure} className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-1">
           {items.map((a) => (
             <li key={a.id} className="w-[78%] shrink-0 snap-start sm:w-[calc((100%-16px)/2)] lg:w-[calc((100%-48px)/4)]">
-              <Link href={`/news/${a.id}`} className="group block">
+              <Link prefetch={false} href={`/news/${a.id}`} className="group block">
                 <Thumb src={a.thumb} alt={a.title} ratio="3 / 2" sizes="(max-width: 1023px) 78vw, 280px" className="overflow-hidden rounded" />
                 <p className="mt-3 line-clamp-2 text-[16px] font-bold leading-[1.45] text-white group-hover:underline underline-offset-2">{a.title}</p>
                 {(a.excerpt || a.author) && (

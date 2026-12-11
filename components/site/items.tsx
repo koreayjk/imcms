@@ -13,7 +13,7 @@ export function TitleList({ items, className = '' }: { items: PublicArticle[]; c
       {items.map((a) => (
         <li key={a.id} className="flex gap-2">
           <span className="mt-[9px] h-1 w-1 flex-shrink-0 rounded-full bg-gold" aria-hidden />
-          <Link href={`/news/${a.id}`} className="line-clamp-1 text-[14.5px] text-body hover:underline underline-offset-2">
+          <Link prefetch={false} href={`/news/${a.id}`} className="line-clamp-1 text-[14.5px] text-body hover:underline underline-offset-2">
             {a.title}
           </Link>
         </li>

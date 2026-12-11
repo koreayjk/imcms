@@ -16,7 +16,7 @@ export default function MostViewed({ items, lang, fit }: { items: PublicArticle[
       <List fit={fit}>
         {items.map((a, i) => (
           <li key={a.id}>
-            <Link href={`/news/${a.id}`} className="group flex gap-3">
+            <Link prefetch={false} href={`/news/${a.id}`} className="group flex gap-3">
               <span
                 className={`w-5 flex-shrink-0 text-[17px] font-extrabold italic leading-[1.35] tabular-nums ${
                   i < 3 ? 'text-brand' : 'text-[#A9B0AB]'

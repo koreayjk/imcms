@@ -38,7 +38,7 @@ export default async function PhotoNewsPage(props: Props) {
       <div className="border-b border-rule bg-soft">
         <div className="mx-auto max-w-[1200px] px-4 py-6 lg:py-8">
           <nav className="text-[12px] text-sub" aria-label={t.breadcrumb}>
-            <Link href="/" className="hover:text-brand">{t.home}</Link>
+            <Link prefetch={false} href="/" className="hover:text-brand">{t.home}</Link>
             <span className="mx-1.5">›</span>
             <span>{t.photoNews}</span>
           </nav>
@@ -52,7 +52,7 @@ export default async function PhotoNewsPage(props: Props) {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
             {articles.map((a) => (
               <li key={a.id}>
-                <Link href={`/news/${a.id}`} className="group block">
+                <Link prefetch={false} href={`/news/${a.id}`} className="group block">
                   <Thumb src={a.thumbnail_url} alt={a.title} ratio="3 / 2" sizes="(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 280px" className="overflow-hidden rounded" />
                   <p className="mt-3 line-clamp-2 text-[15.5px] font-bold leading-[1.45] group-hover:underline underline-offset-2">{a.title}</p>
                   {(a.excerpt || a.author_name) && (
@@ -68,9 +68,9 @@ export default async function PhotoNewsPage(props: Props) {
 
         {pages > 1 && (
           <nav className="mt-10 flex flex-wrap justify-center gap-1" aria-label={t.pages}>
-            {page > 1 && <Link href={href(page - 1)} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.prev}</Link>}
+            {page > 1 && <Link prefetch={false} href={href(page - 1)} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.prev}</Link>}
             {nums.map((p) => (
-              <Link
+              <Link prefetch={false}
                 key={p}
                 href={href(p)}
                 aria-current={p === page ? 'page' : undefined}
@@ -81,7 +81,7 @@ export default async function PhotoNewsPage(props: Props) {
                 {p}
               </Link>
             ))}
-            {page < pages && <Link href={href(page + 1)} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.next}</Link>}
+            {page < pages && <Link prefetch={false} href={href(page + 1)} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.next}</Link>}
           </nav>
         )}
 

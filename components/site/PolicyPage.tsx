@@ -18,7 +18,7 @@ export default function PolicyPage({ site, slug, effective, children }: { site: 
       <div className="mx-auto max-w-[860px] px-4 py-8 lg:py-12">
         <nav className="flex flex-wrap gap-2 text-[13px]" aria-label={t.policyNav}>
           {POLICIES.map((x) => (
-            <Link key={x.slug} href={`/policy/${x.slug}`} aria-current={x.slug === slug ? 'page' : undefined}
+            <Link prefetch={false} key={x.slug} href={`/policy/${x.slug}`} aria-current={x.slug === slug ? 'page' : undefined}
               className={`rounded-full border px-3 py-1 ${x.slug === slug ? 'border-brand bg-brand text-white' : 'border-rule text-sub hover:border-brand hover:text-brand'}`}>
               {en ? x.titleEn : x.title}
             </Link>

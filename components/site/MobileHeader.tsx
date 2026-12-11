@@ -67,7 +67,7 @@ export default function MobileHeader({ site, current }: Props) {
         <Logo site={site} size="sm" />
         <div className="flex items-center">
           {(site.translate?.langs.length ?? 0) < 2 && <LangSwitch site={site} className="mr-1 text-[12px]" />}
-          <Link href="/search" aria-label={t.searchArticles} className="grid h-11 w-11 place-items-center text-body">
+          <Link prefetch={false} href="/search" aria-label={t.searchArticles} className="grid h-11 w-11 place-items-center text-body">
             <SearchIcon />
           </Link>
         </div>
@@ -82,7 +82,7 @@ export default function MobileHeader({ site, current }: Props) {
       <nav className="bg-brand" aria-label={t.mainNav}>
         <ul data-mobile-nav className="no-scrollbar flex overflow-x-auto px-2">
           <li>
-            <Link
+            <Link prefetch={false}
               href="/"
               aria-current={pathname === '/' ? 'page' : undefined}
               className={`relative block whitespace-nowrap px-3 py-3 text-[15px] ${pathname === '/' ? 'font-bold text-white' : 'text-white/75'}`}
@@ -92,7 +92,7 @@ export default function MobileHeader({ site, current }: Props) {
             </Link>
           </li>
           <li>
-            <Link
+            <Link prefetch={false}
               href="/news"
               aria-current={pathname === '/news' ? 'page' : undefined}
               className={`relative block whitespace-nowrap px-3 py-3 text-[15px] ${pathname === '/news' ? 'font-bold text-white' : 'text-white/75'}`}
@@ -105,7 +105,7 @@ export default function MobileHeader({ site, current }: Props) {
             const active = current === s.slug || childSections(site, s.slug).some((k) => k.slug === current)
             return (
               <li key={s.slug} className={dividerBefore(tops, i) ? 'ml-1 border-l border-white/20 pl-1' : undefined}>
-                <Link
+                <Link prefetch={false}
                   href={`/section/${s.slug}`}
                   aria-current={active ? 'page' : undefined}
                   className={`relative block whitespace-nowrap px-3 py-3 text-[15px] ${active ? 'font-bold text-white' : 'text-white/75'}`}
@@ -129,7 +129,7 @@ export default function MobileHeader({ site, current }: Props) {
             <div className="flex items-center justify-between bg-white py-3 pl-4 pr-2">
               <Logo site={site} size="sm" />
               <div className="flex items-center">
-                {!site.hideLogin && <Link href="/login" aria-label={t.login} className="grid h-11 w-11 place-items-center text-body"><UserIcon /></Link>}
+                {!site.hideLogin && <Link prefetch={false} href="/login" aria-label={t.login} className="grid h-11 w-11 place-items-center text-body"><UserIcon /></Link>}
                 <button type="button" onClick={() => setOpen(false)} aria-label={t.closeMenu} className="grid h-11 w-11 place-items-center text-body">
                   <CloseIcon />
                 </button>
@@ -159,7 +159,7 @@ export default function MobileHeader({ site, current }: Props) {
             <nav aria-label={t.allSections} className="bg-white px-5 pb-6 pt-4">
               <ul className="grid grid-cols-2 gap-x-4">
                 <li>
-                  <Link href="/news" aria-current={pathname === '/news' ? 'page' : undefined} className={`block py-3 text-[18px] tracking-[-0.02em] ${pathname === '/news' ? 'font-bold text-brand' : 'text-body'}`}>
+                  <Link prefetch={false} href="/news" aria-current={pathname === '/news' ? 'page' : undefined} className={`block py-3 text-[18px] tracking-[-0.02em] ${pathname === '/news' ? 'font-bold text-brand' : 'text-body'}`}>
                     {t.allNews}
                   </Link>
                 </li>
@@ -168,7 +168,7 @@ export default function MobileHeader({ site, current }: Props) {
                   return (
                     // 2차 메뉴가 있는 섹션은 한 줄을 다 쓰고 아래에 작은 메뉴를 붙인다
                     <li key={s.slug} className={kids.length ? 'col-span-2 border-b border-rule pb-2' : ''}>
-                      <Link
+                      <Link prefetch={false}
                         href={`/section/${s.slug}`}
                         aria-current={current === s.slug ? 'page' : undefined}
                         className={`block py-3 text-[18px] tracking-[-0.02em] ${
@@ -181,7 +181,7 @@ export default function MobileHeader({ site, current }: Props) {
                         <ul className="-mt-1 flex flex-wrap gap-x-3 gap-y-1.5 pb-1">
                           {kids.map((k) => (
                             <li key={k.slug}>
-                              <Link
+                              <Link prefetch={false}
                                 href={`/section/${k.slug}`}
                                 aria-current={current === k.slug ? 'page' : undefined}
                                 className={`text-[14px] ${current === k.slug ? 'font-semibold text-brand' : 'text-sub'}`}

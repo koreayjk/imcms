@@ -49,7 +49,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
             <ul className="no-scrollbar flex min-w-0 flex-1 gap-7 overflow-x-auto whitespace-nowrap">
               {breaking.map((a) => (
                 <li key={a.id} className="flex-shrink-0">
-                  <Link href={`/news/${a.id}`} className="hover:underline underline-offset-2">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="hover:underline underline-offset-2">
                     <time dateTime={a.published_at ?? undefined} className="mr-1.5 text-[12px] font-semibold tabular-nums text-brand">{formatShort(a.published_at, L, site.timeZone)}</time>
                     {a.title}
                   </Link>
@@ -65,7 +65,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
         <section aria-label={t.topStories} className="grid grid-cols-1 gap-6 border-b border-rule py-6 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-8 lg:py-7">
           {(() => {
             const hero = (h: PublicArticle) => (
-              <Link href={`/news/${h.id}`} className="headline-link group relative block overflow-hidden">
+              <Link prefetch={false} href={`/news/${h.id}`} className="headline-link group relative block overflow-hidden">
                 <div className="hs-photo overflow-hidden"><Thumb sizes="(max-width: 1023px) 100vw, 720px" src={h.thumbnail_url} alt={h.title} ratio="16 / 10" /></div>
                 <div className="hs-text absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/45 to-transparent px-4 pb-4 pt-16 text-white sm:px-6 sm:pb-6">
                   {h.category && <span className="block text-[12px] font-semibold text-white/85">{h.category.name}</span>}
@@ -83,7 +83,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
             <ul className="divide-y divide-rule">
               {subTops.slice(0, 2).map((a) => (
                 <li key={a.id} className="py-3.5 first:pt-0">
-                  <Link href={`/news/${a.id}`} className="headline-link group flex gap-3.5">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group flex gap-3.5">
                     <Thumb sizes="120px" src={a.thumbnail_url} alt="" ratio="4 / 3" className="w-[112px] flex-shrink-0" />
                     <div className="min-w-0 flex-1">
                       <CategoryLabel article={a} />
@@ -96,7 +96,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
             <ul className="mt-1 divide-y divide-rule border-t border-rule">
               {underHeadline.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/news/${a.id}`} className="group flex items-baseline gap-2.5 py-2.5">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="group flex items-baseline gap-2.5 py-2.5">
                     <span className="h-1 w-1 flex-shrink-0 translate-y-[-2px] rounded-full bg-gold" aria-hidden />
                     <span className="line-clamp-1 flex-1 text-[15px] leading-[1.45] group-hover:underline underline-offset-2">{a.title}</span>
                     <time dateTime={a.published_at ?? undefined} className="flex-shrink-0 text-[12px] tabular-nums text-[#8A918C]">{formatShort(a.published_at, L, site.timeZone)}</time>
@@ -114,7 +114,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
             <ul className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4 lg:gap-x-5">
               {picks.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/news/${a.id}`} className="headline-link group block">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
                     <Thumb sizes="(max-width: 1023px) 50vw, 280px" src={a.thumbnail_url} alt="" ratio="16 / 10" />
                     <div className="mt-2">
                       <CategoryLabel article={a} />
@@ -141,7 +141,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
                 <ul className="grid gap-x-7 sm:grid-cols-2">
                   {major.slice(0, 8).map((a) => (
                     <li key={a.id} className="border-b border-rule py-3.5">
-                      <Link href={`/news/${a.id}`} className="headline-link group flex gap-3.5">
+                      <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group flex gap-3.5">
                         <Thumb sizes="120px" src={a.thumbnail_url} alt="" ratio="4 / 3" className="w-[104px] flex-shrink-0" />
                         <div className="min-w-0 flex-1">
                           <h3 className="headline-text line-clamp-2 text-[15.5px] font-bold leading-[1.42] tracking-[-0.02em]">{a.title}</h3>
@@ -160,7 +160,7 @@ export default function HomePortal({ site, headline, subTops, underHeadline, bre
                 return (
                   <section key={s.slug} className="min-w-0">
                     <SectionHeading title={s.name} href={`/section/${s.slug}`} lang={L} />
-                    <Link href={`/news/${lead.id}`} className="headline-link group flex gap-3.5">
+                    <Link prefetch={false} href={`/news/${lead.id}`} className="headline-link group flex gap-3.5">
                       <Thumb sizes="140px" src={lead.thumbnail_url} alt="" ratio="4 / 3" className="w-[124px] flex-shrink-0" />
                       <div className="min-w-0 flex-1">
                         <h3 className="headline-text line-clamp-3 text-[16px] font-bold leading-[1.42] tracking-[-0.02em]">{lead.title}</h3>

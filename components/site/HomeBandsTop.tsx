@@ -16,7 +16,7 @@ export default function HomeBandsTop({ site, headline, items, slides, heroSecond
     <section aria-label={t.topStories} className="border-b border-rule py-5 lg:py-7">
       {(() => {
         const hero = (h: PublicArticle) => (
-          <Link href={`/news/${h.id}`} className="headline-link group grid grid-cols-1 items-stretch overflow-hidden rounded-2xl bg-soft lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+          <Link prefetch={false} href={`/news/${h.id}`} className="headline-link group grid grid-cols-1 items-stretch overflow-hidden rounded-2xl bg-soft lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
             <div className="hs-text flex flex-col justify-center px-5 py-5 lg:px-10 lg:py-8">
               <CategoryLabel article={h} />
               <h2 className="headline-text mt-2 line-clamp-4 text-balance text-[23px] font-extrabold leading-[1.3] lg:text-[34px] tracking-[-0.035em] text-body">{h.title}</h2>
@@ -34,7 +34,7 @@ export default function HomeBandsTop({ site, headline, items, slides, heroSecond
         <ul className="mt-5 grid grid-cols-2 gap-4 lg:mt-6 lg:grid-cols-4 lg:gap-6">
           {items.slice(0, 4).map((a) => (
             <li key={a.id}>
-              <Link href={`/news/${a.id}`} className="headline-link group block">
+              <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
                 <Thumb sizes="300px" src={a.thumbnail_url} alt="" ratio="3 / 2" />
                 <CategoryLabel article={a} className="mt-2.5" />
                 <h3 className="headline-text mt-0.5 line-clamp-2 text-[16px] font-bold leading-[1.42] tracking-[-0.02em]">{a.title}</h3>

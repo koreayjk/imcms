@@ -20,11 +20,11 @@ export default function SiteFooter({ site }: { site: SiteConfig }) {
       <div className="border-b border-rule bg-white">
         <nav className="mx-auto flex max-w-[1200px] flex-wrap gap-x-5 gap-y-2 px-4 py-4 text-[13px] text-sub" aria-label={t.footerNav}>
           {topSections(site).map((s) => (
-            <Link key={s.slug} href={`/section/${s.slug}`} className="hover:text-brand">{s.name}</Link>
+            <Link prefetch={false} key={s.slug} href={`/section/${s.slug}`} className="hover:text-brand">{s.name}</Link>
           ))}
           <span className="hidden flex-1 lg:block" />
           {POLICIES.map((p) => (
-            <Link key={p.slug} href={`/policy/${p.slug}`} className={p.slug === 'privacy' ? 'font-bold text-body hover:text-brand' : 'hover:text-brand'}>{en ? p.titleEn : p.title}</Link>
+            <Link prefetch={false} key={p.slug} href={`/policy/${p.slug}`} className={p.slug === 'privacy' ? 'font-bold text-body hover:text-brand' : 'hover:text-brand'}>{en ? p.titleEn : p.title}</Link>
           ))}
           {l.email && <a href={`${mail}?subject=${encodeURIComponent(t.tipSubject)}`} className="font-semibold text-body hover:text-brand">{t.tip}</a>}
           {/* 광고문의는 홈페이지 양식으로 받으므로, 이메일을 적지 않은 매체도 보인다 */}

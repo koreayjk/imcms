@@ -47,11 +47,11 @@ export default async function SectionPage(props: Props) {
       <div className="border-b border-rule bg-soft">
         <div className="mx-auto max-w-[1200px] px-4 py-6 lg:py-8">
           <nav className="text-[12px] text-sub" aria-label={t.breadcrumb}>
-            <Link href="/" className="hover:text-brand">{t.home}</Link>
+            <Link prefetch={false} href="/" className="hover:text-brand">{t.home}</Link>
             {parent && (
               <>
                 <span className="mx-1.5">›</span>
-                <Link href={`/section/${parent.slug}`} className="hover:text-brand">{parent.name}</Link>
+                <Link prefetch={false} href={`/section/${parent.slug}`} className="hover:text-brand">{parent.name}</Link>
               </>
             )}
             <span className="mx-1.5">›</span>
@@ -66,7 +66,7 @@ export default async function SectionPage(props: Props) {
                   const on = k.slug === section.slug
                   return (
                     <li key={k.slug}>
-                      <Link
+                      <Link prefetch={false}
                         href={`/section/${k.slug}`}
                         aria-current={on ? 'page' : undefined}
                         className={`block whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[13.5px] ${on ? 'border-brand bg-brand font-semibold text-white' : 'border-rule bg-white text-body hover:border-brand hover:text-brand'}`}
@@ -98,9 +98,9 @@ export default async function SectionPage(props: Props) {
           {pages > 1 && (
             // 페이지가 많아도 휴대폰 화면 밖으로 밀려 나가지 않게: 지금 페이지 앞뒤 10개만 보이고, 넘치면 줄바꿈한다
             <nav className="mt-8 flex flex-wrap justify-center gap-1" aria-label={t.pages}>
-              {page > 1 && <Link href={`/section/${section.slug}${page > 2 ? `?page=${page - 1}` : ''}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.prev}</Link>}
+              {page > 1 && <Link prefetch={false} href={`/section/${section.slug}${page > 2 ? `?page=${page - 1}` : ''}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.prev}</Link>}
               {Array.from({ length: Math.min(10, pages) }, (_, i) => Math.max(1, Math.min(page - 4, pages - 9)) + i).map((p) => (
-                <Link
+                <Link prefetch={false}
                   key={p}
                   href={`/section/${section.slug}${p > 1 ? `?page=${p}` : ''}`}
                   aria-current={p === page ? 'page' : undefined}
@@ -111,7 +111,7 @@ export default async function SectionPage(props: Props) {
                   {p}
                 </Link>
               ))}
-              {page < pages && <Link href={`/section/${section.slug}?page=${page + 1}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.next}</Link>}
+              {page < pages && <Link prefetch={false} href={`/section/${section.slug}?page=${page + 1}`} className="grid h-9 place-items-center border border-rule px-3 text-[14px] text-sub hover:border-brand hover:text-brand">{t.next}</Link>}
             </nav>
           )}
         </div>

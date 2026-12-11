@@ -227,7 +227,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         <section aria-label={t.topStories} className="hidden grid-cols-[250px_1fr_300px] gap-8 border-b border-rule py-7 lg:grid">
           <div className="divide-y divide-rule">
             {subTops.map((a) => (
-              <Link key={a.id} href={`/news/${a.id}`} className="headline-link group block py-5 first:pt-0">
+              <Link prefetch={false} key={a.id} href={`/news/${a.id}`} className="headline-link group block py-5 first:pt-0">
                 <Thumb src={a.thumbnail_url} alt={a.title} ratio="4 / 3" />
                 <CategoryLabel article={a} className="mt-3" />
                 <h3 className="headline-text mt-1 line-clamp-2 text-[17px] font-bold leading-[1.4] tracking-[-0.02em]">{a.title}</h3>
@@ -239,7 +239,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
           <div className="min-w-0">
             {(() => {
               const hero = (a: PublicArticle) => (
-                <Link href={`/news/${a.id}`} className="headline-link group block">
+                <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
                   <div className="hs-photo overflow-hidden"><Thumb sizes="(max-width: 768px) 100vw, 720px" src={a.thumbnail_url} alt={a.title} ratio="16 / 10" /></div>
                   <div className="hs-text mt-5 px-4 text-center">
                     <CategoryLabel article={a} />
@@ -258,7 +258,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-rule pt-4">
                 {underHeadline.map((a) => (
                   <li key={a.id}>
-                    <Link href={`/news/${a.id}`} className="headline-link group flex gap-3">
+                    <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group flex gap-3">
                       {a.thumbnail_url && <Thumb sizes="120px" src={a.thumbnail_url} alt="" ratio="4 / 3" className="w-[88px] flex-shrink-0" />}
                       <div className="min-w-0 flex-1">
                         <CategoryLabel article={a} />
@@ -283,7 +283,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         {!splitTop && <section aria-label={t.topStories} className="-mx-4 lg:hidden">
           <MobileHero seconds={heroSeconds ?? 5} label={t.topStories} bg={site.colors.brandDark} accent={site.colors.gold}>
             {(heroSlides.length > 1 ? heroSlides : [headline, ...subTops]).map((a) => (
-              <Link key={a.id} href={`/news/${a.id}`} className="group block text-white">
+              <Link prefetch={false} key={a.id} href={`/news/${a.id}`} className="group block text-white">
                 <div className="relative">
                   <div className="hs-photo overflow-hidden"><Thumb sizes="100vw" src={a.thumbnail_url} alt={a.title} ratio="4 / 3" /></div>
                   <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[46%]" style={{ background: `linear-gradient(to top, ${site.colors.brandDark} 6%, ${site.colors.brandDark}CC 38%, transparent)` }} />
@@ -313,7 +313,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                 <ul key={row[0].id} className="divide-y divide-rule lg:grid lg:grid-cols-3 lg:gap-x-6 lg:divide-y-0">
                   {row.map((a) => (
                   <li key={a.id} className="py-4 first:pt-0 lg:py-0">
-                    <Link href={`/news/${a.id}`} className="headline-link group flex gap-3.5 lg:block">
+                    <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group flex gap-3.5 lg:block">
                       <Thumb sizes="(max-width: 1023px) 118px, 300px" src={a.thumbnail_url} alt={a.title} ratio="3 / 2" className="w-[118px] flex-shrink-0 lg:w-full" />
                       <div className="min-w-0 flex-1 lg:mt-3">
                         <CategoryLabel article={a} className="hidden lg:block" />
@@ -349,7 +349,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <AsideFill title={L === 'en' ? 'More stories' : '기사 더 보기'}>
               {pool.filter((a) => !gapUsed.has(a.id)).slice(0, 30).map((a) => (
                 <li key={a.id} className="py-2.5">
-                  <Link href={`/news/${a.id}`} className="headline-link group block">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
                     <span className="headline-text line-clamp-2 text-[14.5px] leading-[1.45] text-body">{a.title}</span>
                   </Link>
                 </li>
@@ -375,7 +375,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
             <ul className="grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
               {picks.map((a) => (
                 <li key={a.id}>
-                  <Link href={`/news/${a.id}`} className="headline-link group block">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
                     {a.thumbnail_url && <Thumb sizes="(max-width: 1023px) 50vw, 280px" src={a.thumbnail_url} alt={a.title} ratio="3 / 2" className="mb-2.5" />}
                     <div className="border-l-2 border-rule pl-3 group-hover:border-gold">
                       <CategoryLabel article={a} />
@@ -427,12 +427,12 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               return (
                 <div key={s.slug} className="flex flex-col border-t-[3px] border-brand bg-white p-5">
                   <h3 className="text-[17px] font-bold tracking-[-0.02em] text-brand">
-                    <Link href={`/section/${s.slug}`} className="hover:underline underline-offset-4">{s.name}</Link>
+                    <Link prefetch={false} href={`/section/${s.slug}`} className="hover:underline underline-offset-4">{s.name}</Link>
                   </h3>
                   <p className="mt-0.5 text-[12px] text-sub">{s.description}</p>
                   {lead ? (
                     <>
-                      <Link href={`/news/${lead.id}`} className="headline-link group mt-4 block">
+                      <Link prefetch={false} href={`/news/${lead.id}`} className="headline-link group mt-4 block">
                         <Thumb src={lead.thumbnail_url} alt={lead.title} ratio="3 / 2" />
                         <p className="headline-text mt-3 line-clamp-2 text-[15.5px] font-bold leading-[1.42]">{lead.title}</p>
                       </Link>
@@ -441,7 +441,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
                   ) : (
                     <p className="py-10 text-center text-[13px] text-sub">{t.noArticles}</p>
                   )}
-                  <Link href={`/section/${s.slug}`} className="mt-auto pt-4 text-[12.5px] text-sub hover:text-brand">
+                  <Link prefetch={false} href={`/section/${s.slug}`} className="mt-auto pt-4 text-[12.5px] text-sub hover:text-brand">
                     {t.moreOf(s.name)}
                   </Link>
                 </div>
@@ -468,7 +468,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
               <SectionHeading title={s.name} href={`/section/${s.slug}`} lang={L} />
               {lead ? (
                 <>
-                  <Link href={`/news/${lead.id}`} className="headline-link group flex gap-3 lg:block">
+                  <Link prefetch={false} href={`/news/${lead.id}`} className="headline-link group flex gap-3 lg:block">
                     {lead.thumbnail_url && (
                       <Thumb sizes="(max-width: 1023px) 118px, 300px" src={lead.thumbnail_url} alt={lead.title} ratio="3 / 2" className="w-[118px] flex-shrink-0 lg:w-full" />
                     )}
@@ -485,7 +485,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
         {gap > 0 && gapLeads.length === gap && gapTitles.length === gap * 3 && gapLeads.map((lead, i) => (
           <section key={lead.id} className="hidden lg:block">
             <SectionHeading title={(L === 'en' ? ['Latest stories', 'Also in the news', 'More to read'] : ['최신 기사', '주목 기사', '더 읽을거리'])[i] ?? ''} lang={L} />
-            <Link href={`/news/${lead.id}`} className="headline-link group block">
+            <Link prefetch={false} href={`/news/${lead.id}`} className="headline-link group block">
               <Thumb sizes="300px" src={lead.thumbnail_url} alt={lead.title} ratio="3 / 2" />
               <p className="headline-text mt-3 line-clamp-2 text-[15.5px] font-bold leading-[1.42]">{lead.title}</p>
             </Link>
@@ -505,7 +505,7 @@ function RealtimeList({ items, lang: L }: { items: PublicArticle[]; lang?: 'ko' 
     <ul className="divide-y divide-rule">
       {items.map((a) => (
         <li key={a.id}>
-          <Link href={`/news/${a.id}`} className="group flex gap-3 py-3">
+          <Link prefetch={false} href={`/news/${a.id}`} className="group flex gap-3 py-3">
             <div className="min-w-0 flex-1">
               <time dateTime={a.published_at ?? undefined} className="text-[12px] font-semibold text-brand tabular-nums">
                 {formatShort(a.published_at, L)}

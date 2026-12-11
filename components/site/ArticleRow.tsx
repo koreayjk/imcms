@@ -8,7 +8,7 @@ import type { SiteLang } from '@/lib/sites'
 export default function ArticleRow({ article: a, showCategory = false, tz, lang }: { article: PublicArticle; showCategory?: boolean; tz?: string; lang?: SiteLang }) {
   return (
     <li className="py-5 first:pt-0">
-      <Link href={`/news/${a.id}`} className="headline-link group flex gap-4 lg:gap-6">
+      <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group flex gap-4 lg:gap-6">
         <div className="min-w-0 flex-1">
           {showCategory && <CategoryLabel article={a} className="mb-1" />}
           <h2 className="headline-text line-clamp-2 text-[16.5px] font-bold leading-[1.42] tracking-[-0.02em] lg:text-[19px]">{a.title}</h2>

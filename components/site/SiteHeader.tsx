@@ -33,7 +33,7 @@ export default function SiteHeader({ site, current }: Props) {
             <LangSwitch site={site} />
             <a href={`${mail}?subject=${encodeURIComponent(t.tipSubject)}`} className="hover:text-brand">{t.tip}</a>
             <a href={adsHref} className="hover:text-brand">{t.ads}</a>
-            {!site.hideLogin && <Link href="/login" className="hover:text-brand">{t.login}</Link>}
+            {!site.hideLogin && <Link prefetch={false} href="/login" className="hover:text-brand">{t.login}</Link>}
           </nav>
         </div>
       </div>
@@ -49,7 +49,7 @@ export default function SiteHeader({ site, current }: Props) {
           <div className="border-t border-rule">
             <nav className="relative mx-auto max-w-[1200px] px-16" aria-label={t.mainNav}>
               <NavList site={site} current={current} centered />
-              <Link href="/search" aria-label={t.searchArticles} className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-rule text-body hover:border-brand hover:text-brand"><SearchIcon /></Link>
+              <Link prefetch={false} href="/search" aria-label={t.searchArticles} className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-rule text-body hover:border-brand hover:text-brand"><SearchIcon /></Link>
             </nav>
           </div>
           <div className="h-1 bg-brand" />
@@ -59,7 +59,7 @@ export default function SiteHeader({ site, current }: Props) {
         <div className="hidden lg:block">
           <div className="mx-auto max-w-[1200px] px-4">
             <div className="flex justify-end pt-3">
-              <Link href="/search" aria-label={t.searchArticles} className="grid h-8 w-8 place-items-center rounded-full text-body hover:text-brand"><SearchIcon /></Link>
+              <Link prefetch={false} href="/search" aria-label={t.searchArticles} className="grid h-8 w-8 place-items-center rounded-full text-body hover:text-brand"><SearchIcon /></Link>
             </div>
             <div className="flex justify-center pb-5 pt-1"><Logo site={site} size="lg" /></div>
             <nav aria-label={t.mainNav} className="border-y-[3px] border-double border-body py-1">
@@ -74,7 +74,7 @@ export default function SiteHeader({ site, current }: Props) {
           <nav className="flex flex-1 justify-end" aria-label={t.mainNav}>
             <NavList site={site} current={current} />
           </nav>
-          <Link
+          <Link prefetch={false}
             href="/search"
             aria-label={t.searchArticles}
             className="grid h-10 w-10 flex-shrink-0 place-items-center rounded-full border border-rule text-body hover:border-brand hover:text-brand"
@@ -115,7 +115,7 @@ function NavList({ site, current, centered = false, size = 'text-[16.5px]' }: { 
   return (
     <ul className={centered ? 'flex flex-wrap items-center justify-center' : 'flex items-center'}>
       <li>
-        <Link
+        <Link prefetch={false}
           href="/news"
           aria-current={current === ALL_NEWS ? 'page' : undefined}
           className={`relative block whitespace-nowrap ${pad} py-2 ${size} font-semibold tracking-[-0.02em] transition-colors hover:text-brand ${current === ALL_NEWS ? 'text-brand' : 'text-body'}`}
@@ -130,7 +130,7 @@ function NavList({ site, current, centered = false, size = 'text-[16.5px]' }: { 
         const firstSpecialty = dividerBefore(tops, i)
         return (
           <li key={s.slug} className={`group relative ${firstSpecialty ? 'ml-2 border-l border-rule pl-2' : ''}`}>
-            <Link
+            <Link prefetch={false}
               href={`/section/${s.slug}`}
               aria-current={current === s.slug ? 'page' : undefined}
               className={`relative block whitespace-nowrap ${pad} py-2 ${size} font-semibold tracking-[-0.02em] transition-colors hover:text-brand ${
@@ -145,7 +145,7 @@ function NavList({ site, current, centered = false, size = 'text-[16.5px]' }: { 
               <ul className="invisible absolute left-1/2 top-full z-30 min-w-[168px] -translate-x-1/2 border border-rule border-t-[3px] border-t-brand bg-white py-1.5 opacity-0 shadow-lg transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
                 {kids.map((k) => (
                   <li key={k.slug}>
-                    <Link
+                    <Link prefetch={false}
                       href={`/section/${k.slug}`}
                       aria-current={current === k.slug ? 'page' : undefined}
                       className={`block whitespace-nowrap px-4 py-2 text-[14.5px] hover:bg-soft hover:text-brand ${current === k.slug ? 'font-semibold text-brand' : 'text-body'}`}

@@ -51,7 +51,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
         <div className="order-first min-w-0 lg:order-none lg:border-x lg:border-rule lg:px-7">
         {(() => {
           const hero = (h: PublicArticle) => (
-            <Link href={`/news/${h.id}`} className="headline-link group block">
+            <Link prefetch={false} href={`/news/${h.id}`} className="headline-link group block">
               <div className="hs-photo overflow-hidden"><Thumb sizes="(max-width: 1023px) 100vw, 640px" src={h.thumbnail_url} alt={h.title} ratio="3 / 2" /></div>
               <div className="hs-text mt-4">
                 <Kicker a={h} />
@@ -69,7 +69,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
           <ul className="mt-6 grid grid-cols-1 gap-x-6 border-t border-rule sm:grid-cols-2">
             {underHeadline.slice(0, 4).map((a) => (
               <li key={a.id} className="border-b border-rule py-3.5">
-                <Link href={`/news/${a.id}`} className="headline-link group flex gap-3">
+                <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group flex gap-3">
                   {a.thumbnail_url && <Thumb sizes="100px" src={a.thumbnail_url} alt="" ratio="4 / 3" className="w-[84px] flex-shrink-0" />}
                   <div className="min-w-0 flex-1">
                     <Kicker a={a} />
@@ -87,7 +87,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
         <ul className="divide-y divide-rule">
           {leftItems.map((a) => (
             <li key={a.id}>
-              <Link href={`/news/${a.id}`} className="headline-link group block py-4 first:pt-0 lg:py-4">
+              <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block py-4 first:pt-0 lg:py-4">
                 <Kicker a={a} />
                 <h3 className="headline-text mt-1 line-clamp-3 text-[18px] font-bold leading-[1.38] tracking-[-0.015em]">{a.title}</h3>
                 {a.excerpt && <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.55] text-sub">{a.excerpt}</p>}
@@ -100,7 +100,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
             <ul className="divide-y divide-rule">
               {realtime.slice(0, 3).map((a) => (
                 <li key={a.id}>
-                  <Link href={`/news/${a.id}`} className="group block py-2.5">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="group block py-2.5">
                     <time dateTime={a.published_at ?? undefined} className="text-[11.5px] font-semibold tabular-nums text-brand">{formatShort(a.published_at, L, site.timeZone)}</time>
                     <p className="line-clamp-2 text-[14px] leading-[1.45] group-hover:underline underline-offset-2">{a.title}</p>
                   </Link>
@@ -117,7 +117,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
             <ol className="divide-y divide-rule">
               {mostViewed.slice(0, 5).map((a, i) => (
                 <li key={a.id}>
-                  <Link href={`/news/${a.id}`} className="group flex gap-3 py-3">
+                  <Link prefetch={false} href={`/news/${a.id}`} className="group flex gap-3 py-3">
                     <span className="w-6 flex-shrink-0 font-serif text-[26px] font-bold italic leading-none text-gold">{i + 1}</span>
                     <span className="line-clamp-3 text-[14.5px] leading-[1.45] group-hover:underline underline-offset-2">{a.title}</span>
                   </Link>
@@ -135,7 +135,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
           <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-4">
             {picks.map((a) => (
               <li key={a.id}>
-                <Link href={`/news/${a.id}`} className="headline-link group block border-l-2 border-rule pl-3 hover:border-gold">
+                <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block border-l-2 border-rule pl-3 hover:border-gold">
                   <p className="headline-text line-clamp-2 text-[15.5px] font-bold leading-[1.42]">{a.title}</p>
                 </Link>
               </li>
@@ -156,7 +156,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
           <ul className="grid grid-cols-2 gap-x-6 gap-y-7 lg:grid-cols-4">
             {major.slice(0, 4).map((a) => (
               <li key={a.id}>
-                <Link href={`/news/${a.id}`} className="headline-link group block">
+                <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block">
                   <Thumb sizes="(max-width: 1023px) 50vw, 280px" src={a.thumbnail_url} alt="" ratio="3 / 2" />
                   <Kicker a={a} />
                   <h3 className="headline-text mt-1 line-clamp-3 text-[17px] font-bold leading-[1.4] tracking-[-0.015em]">{a.title}</h3>
@@ -175,10 +175,10 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
           return (
             <section key={s.slug} className={`min-w-0 sm:px-6 ${i % 3 !== 0 ? 'lg:border-l lg:border-rule' : 'lg:pl-0'} ${i % 2 !== 0 ? 'sm:border-l sm:border-rule lg:border-l-0' : ''} ${i % 3 !== 0 ? 'lg:border-l' : ''}`}>
               <div className="flex items-baseline justify-between border-t-2 border-body pt-2">
-                <h2 className={`${kicker} !text-body`}><Link href={`/section/${s.slug}`} className="hover:underline underline-offset-4">{s.name}</Link></h2>
-                <Link href={`/section/${s.slug}`} className="text-[12px] text-sub hover:text-brand">{t.more}</Link>
+                <h2 className={`${kicker} !text-body`}><Link prefetch={false} href={`/section/${s.slug}`} className="hover:underline underline-offset-4">{s.name}</Link></h2>
+                <Link prefetch={false} href={`/section/${s.slug}`} className="text-[12px] text-sub hover:text-brand">{t.more}</Link>
               </div>
-              <Link href={`/news/${lead.id}`} className="headline-link group mt-3 block">
+              <Link prefetch={false} href={`/news/${lead.id}`} className="headline-link group mt-3 block">
                 <Thumb sizes="(max-width: 1023px) 100vw, 360px" src={lead.thumbnail_url} alt="" ratio="3 / 2" />
                 <h3 className="headline-text mt-3 line-clamp-3 text-[19px] font-bold leading-[1.38] tracking-[-0.015em]">{lead.title}</h3>
                 {lead.excerpt && <p className="mt-1.5 line-clamp-2 text-[13px] leading-[1.55] text-sub">{lead.excerpt}</p>}
@@ -186,7 +186,7 @@ export default function HomeEditorial({ site, headline, subTops, underHeadline, 
               <ul className="mt-3 divide-y divide-rule border-t border-rule">
                 {rest.slice(0, 3).map((a) => (
                   <li key={a.id}>
-                    <Link href={`/news/${a.id}`} className="headline-link group block py-2.5">
+                    <Link prefetch={false} href={`/news/${a.id}`} className="headline-link group block py-2.5">
                       <p className="headline-text line-clamp-2 text-[15px] font-semibold leading-[1.42]">{a.title}</p>
                     </Link>
                   </li>

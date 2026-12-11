@@ -44,7 +44,7 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
       {topAd}
       <header className="border-b border-rule pb-5">
         {a.category && (
-          <Link href={`/section/${a.category.slug}`} className="text-[13px] font-semibold text-gold-ink hover:underline">
+          <Link prefetch={false} href={`/section/${a.category.slug}`} className="text-[13px] font-semibold text-gold-ink hover:underline">
             {sectionName ?? a.category.name}
           </Link>
         )}
@@ -57,13 +57,13 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] text-sub">
           {lang === 'en' ? (
             <p className="italic">
-              {a.author_name && <>By <Link href={reporterHref(a.author_name)} className="font-semibold not-italic text-brand hover:underline">{a.author_name}</Link> - </>}
+              {a.author_name && <>By <Link prefetch={false} href={reporterHref(a.author_name)} className="font-semibold not-italic text-brand hover:underline">{a.author_name}</Link> - </>}
               {siteName}{a.published_at && <> - <time dateTime={a.published_at}>{enLongDate(a.published_at, tz)}</time></>}{modifiedAt(a) && <span className="not-italic"> · Updated <time dateTime={modifiedAt(a)!}>{enLongDate(modifiedAt(a)!, tz)}</time></span>}
               {a.view_count > 0 && <span className="not-italic tabular-nums"> · {a.view_count.toLocaleString('en-US')} {t.views.toLowerCase()}</span>}
             </p>
           ) : (
             <p className="tabular-nums">
-              {a.author_name && <Link href={reporterHref(a.author_name)} rel="author" className="font-semibold text-body hover:text-brand hover:underline">{t.reporter(a.author_name)}</Link>}
+              {a.author_name && <Link prefetch={false} href={reporterHref(a.author_name)} rel="author" className="font-semibold text-body hover:text-brand hover:underline">{t.reporter(a.author_name)}</Link>}
               {a.author_email && <a href={`mailto:${a.author_email}`} className="ml-1.5 text-sub hover:text-brand">{a.author_email}</a>}
               <span className="mx-2 text-rule" aria-hidden>|</span>
               <span>{t.published} <time dateTime={a.published_at ?? undefined}>{formatDateTime(a.published_at, lang, tz)}</time></span>
@@ -105,7 +105,7 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
             {relatedLinks.map((r) => (
               <li key={r.id} className="flex gap-1.5 text-[15px] leading-[1.5]">
                 <span aria-hidden className="text-sub">↳</span>
-                <Link href={`/news/${r.id}`} className="text-brand hover:underline">{r.title}</Link>
+                <Link prefetch={false} href={`/news/${r.id}`} className="text-brand hover:underline">{r.title}</Link>
               </li>
             ))}
           </ul>
@@ -118,7 +118,7 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
         <ul className="mt-8 flex flex-wrap gap-2">
           {a.tags.map((tag) => (
             <li key={tag}>
-              <Link href={`/search?q=${encodeURIComponent(tag)}`} className="block rounded-full bg-soft px-3 py-1 text-[13px] text-sub hover:text-brand">
+              <Link prefetch={false} href={`/search?q=${encodeURIComponent(tag)}`} className="block rounded-full bg-soft px-3 py-1 text-[13px] text-sub hover:text-brand">
                 #{tag}
               </Link>
             </li>
@@ -133,7 +133,7 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
           </span>
           <span className="text-[15px] font-bold text-body">{t.reporter(a.author_name)}</span>
           {a.author_email && <a href={`mailto:${a.author_email}`} className="text-[13px] text-sub hover:text-brand">{a.author_email}</a>}
-          <Link
+          <Link prefetch={false}
             href={reporterHref(a.author_name)}
             className="bg-[linear-gradient(transparent_60%,color-mix(in_srgb,var(--brand)_22%,transparent)_60%)] text-[13.5px] font-medium text-body hover:text-brand"
           >
@@ -163,7 +163,7 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
           <ul className="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-4">
             {related.map((r) => (
               <li key={r.id}>
-                <Link href={`/news/${r.id}`} className="headline-link group block">
+                <Link prefetch={false} href={`/news/${r.id}`} className="headline-link group block">
                   <Thumb src={r.thumbnail_url} alt={r.title} ratio="3 / 2" />
                   <p className="headline-text mt-2.5 line-clamp-2 text-[14.5px] font-semibold leading-[1.45]">{r.title}</p>
                 </Link>
@@ -181,7 +181,7 @@ export default function ArticleMain({ a, bodyHtml, sectionName, siteName, source
               <ul className="grid grid-cols-2 gap-x-5 gap-y-6 lg:grid-cols-4">
                 {row.map((r) => (
                   <li key={r.id}>
-                    <Link href={`/news/${r.id}`} className="headline-link group block">
+                    <Link prefetch={false} href={`/news/${r.id}`} className="headline-link group block">
                       <Thumb src={r.thumbnail_url} alt={r.title} ratio="3 / 2" />
                       <p className="headline-text mt-2.5 line-clamp-2 text-[14.5px] font-semibold leading-[1.45]">{r.title}</p>
                     </Link>
