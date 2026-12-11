@@ -57,3 +57,24 @@ export async function deleteArticles(ids: string[]): Promise<{ deleted: number; 
   }
   return { deleted, failed }
 }
+
+// 기사 보관: 지우지 않고 비공개로 둔다 (홈페이지에서는 내려가고, 기사목록 '보관' 탭에서 다시 볼 수 있다)
+//   본인 기사 또는 편집장 이상. 꺼내면 '작성중'이 되고 다시 발행·승인신청할 수 있다
+export async function setArchived(id: string, archive: boolean) {
+  const { supabase, user, isEditorPlus } = await getCmsContext()
+  const { t } = await getT()
+  const { data: article } = await supabase.from('articles').select('id, author_id, outlet_id, status').eq('id', id).maybeSingle()
+  if (!article) redirect('/articles')
+  if (article.author_id !== user.id && !isEditorPlus) {
+    redirect(`/articles/${id}?error=${encodeURIComponent(t('본인이 쓴 기사만 보관할 수 있습니다.', 'You can only archive stories you wrote.'))}`)
+  }
+  const { data: copies } = await supabase.from('articles').select('outlet_id').eq('source_article_id', id)
+  const patch = archive ? { status: 'archived' } : { status: 'draft', published_at: null }
+  const { data: done, error } = await supabase.from('articles').update(patch).eq('id', id).select('id')
+  if (error || !done?.length) {
+    redirect(`/articles/${id}?error=${encodeURIComponent(`${archive ? t('보관하지 못했습니다', 'Could not archive') : t('꺼내지 못했습니다', 'Could not restore')}: ${error?.message ?? ''}`)}`)
+  }
+  await refreshOutlets([article.outlet_id, ...((copies ?? []) as { outlet_id: string | null }[]).map((c) => c.outlet_id)])
+  revalidatePath('/', 'layout')
+  redirect(archive ? '/articles?archived=1' : '/articles?restored=1')
+}

@@ -44,7 +44,7 @@ export default async function SharedPreviewPage(
     tags: v.tags ?? null,
   }
   const section = a.category ? site.sections.find((s) => s.slug === a.category!.slug) : undefined
-  const state = v.status === 'published' ? '예약 발행 전' : v.status === 'in_review' ? '승인 대기' : v.status === 'rejected' ? '반려됨' : '작성 중'
+  const state = v.status === 'published' ? '예약 발행 전' : v.status === 'in_review' ? '승인 대기' : v.status === 'rejected' ? '반려됨' : v.status === 'archived' ? '보관됨' : '작성 중'
 
   return (
     <SiteFrame site={site} current={a.category?.slug}>
