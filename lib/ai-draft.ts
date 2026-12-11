@@ -11,6 +11,8 @@ export type AiDraft = {
   keywords?: string[]
   // 섹션 후보를 알려 줬을 때 AI가 고른 섹션 이름 (자동 기사용)
   category?: string
+  // 본문 중간에 넣는 표 (원문의 숫자·일정·항목을 정리한 것, 0~2개). after = 이 번호(1부터) 문단 뒤에 놓는다
+  tables?: { caption: string; headers: string[]; rows: string[][]; source?: string; after?: number }[]
 }
 
 // ───────── 쓸 수 있는 모델과 가격 (100만 토큰당 달러, 비용 표시용) ─────────
@@ -39,8 +41,23 @@ export function activeModel(): AiModel | null {
 
 export const aiReady = () => activeModel() !== null
 
+
+// 20년 차 기자처럼 쓰게 하는 작법 지시 (한국어 기사용). 보도자료를 말만 바꿔 옮기는 것이 아니라 한 편의 기사로 구성하게 한다
+export const CRAFT_RULES = `기사 작법 (경력 20년 차 사회·경제부 기자의 글)
+- 보도자료는 "재료"입니다. 문장을 바꿔 옮기지 말고 독자가 알고 싶은 순서로 다시 구성합니다. 기사 전체가 독자에게 "그래서 무슨 일이고, 나와 우리 지역에 무슨 뜻인가"를 답해야 합니다.
+- 리드(첫 문단): 가장 새롭고 중요한 사실 하나를 1~2문장으로. 기관 이름과 "~는 ○일 ~한다고 밝혔다"로 시작하는 틀에 갇히지 말고, 독자가 바로 이해할 결과·수치·변화를 앞세웁니다.
+- 둘째 문단(핵심 요지): 이 소식이 왜 지금 나왔고 무엇이 달라지는지를 짧게. 이후 문단은 중요한 순서대로 세부 사실, 구체적 수치, 대상·기간·방법, 관계자 발언을 배치합니다.
+- 수치는 문장 속에 던져 두지 말고 의미를 붙입니다(전년·기준 대비, 규모의 크기, 대상 범위). 단, 비교 대상이 원문에 없으면 만들지 않습니다.
+- 인용은 사실을 보강하는 핵심 한두 문장만 씁니다. "기대한다", "최선을 다하겠다" 같은 의례적 발언은 인용하지 않고 뺍니다.
+- 원문에 근거가 있는 배경(그동안의 추진 경과, 제도의 취지, 이전 수치)은 문맥으로 풀어 줍니다. 원문에 없는 배경·통계·사례는 본문에 쓰지 않고, 기자가 더 취재하면 좋을 질문 2~3개를 review_notes에 "추가 취재 제안:"으로 적습니다(예: 비교할 전년도 수치, 반대 입장, 예산 출처, 대상자 규모).
+- 원문이 밝히지 않은 것을 "밝히지 않았다"로 기사 한 단락을 채우지 않습니다. 필요하면 한 문장으로만 쓰고 review_notes에 적습니다.
+- 마무리는 앞으로의 일정·절차·확인할 시점처럼 새 정보로 끝냅니다. "~에 귀추가 주목된다", "기대를 모은다", "의미가 크다", "~의 일환으로", "이번 ~를 계기로" 같은 상투적 맺음·연결 표현은 쓰지 않습니다.
+- 문장 리듬: 짧은 문장과 중간 길이 문장을 섞습니다. 같은 어미("~했다")와 같은 주어로 세 문장 이상 이어지지 않게 합니다. 한 문장에 정보는 하나만 담습니다.
+- 표: 원문에 비교·나열할 값이 3줄 이상 있을 때만(연도별·항목별 수치, 일정, 지원 내용·대상·금액, 순위) 표를 tables에 1개(많아야 2개) 넣습니다. 칸의 값은 원문 그대로 옮기고, 원문에 없는 수치를 채우지 않습니다. 표를 넣어도 같은 내용을 본문에서 줄줄이 되풀이하지 말고 본문은 표가 말해 주지 못하는 해석·맥락을 씁니다. caption은 표 제목, source에는 원문 출처(기관명), after에는 표를 놓을 문단 번호(2 이상)를 적습니다. 값이 3줄 미만이면 tables는 빈 배열입니다.
+- 원문 수치를 단순 계산한 값(증감률·합계)은 계산식이 맞는지 확인한 경우에만 쓰고, 계산한 값은 review_notes에 "계산:"으로 적습니다.`
+
 // 고정된 지시문 — 요청마다 바뀌지 않아야 캐시가 된다
-const SYSTEM = `당신은 한국 인터넷신문의 편집 기자입니다. 기업·기관이 배포한 보도자료를 받아 그대로 옮기지 않고 스트레이트 기사 초안으로 다시 씁니다.
+const SYSTEM = `당신은 경력 20년 차 한국 인터넷신문 기자입니다. 기업·기관이 배포한 보도자료를 받아 그대로 옮기지 않고, 사실만 뼈대로 삼아 처음부터 한 편의 완성된 기사로 구성합니다. 독자가 "AI가 쓴 글"이 아니라 노련한 기자의 기사로 읽어야 합니다.
 
 원칙
 - 보도자료에 있는 사실만 씁니다. 원문에 없는 숫자, 날짜, 인물, 인용문, 배경 설명을 만들지 않습니다.
@@ -57,8 +74,11 @@ const SYSTEM = `당신은 한국 인터넷신문의 편집 기자입니다. 기�
 - title: 기사 제목. 아래 표기 규칙에 맞춰 30자 안팎. 따옴표 인용은 꼭 필요할 때만.
 - subtitle: 부제목. 제목을 보완하는 한두 문장, 줄바꿈으로 구분 가능.
 - paragraphs: 본문 문단 배열. 4~8개 문단, 문단마다 2~4문장. 바이라인([매체=기자])은 넣지 않습니다.
+- tables: 본문 중간에 넣는 표(0~2개). 아래 "표" 규칙을 따릅니다. 없으면 빈 배열.
 - keywords: 기사 키워드 3~5개.
-- review_notes: 기자가 발행 전에 확인해야 할 점. 원문이 모호하거나 과장이 의심되는 주장, 확인이 필요한 수치, 원문과 제목의 강조점이 달라진 부분 등. 없으면 빈 배열.
+- review_notes: 기자가 발행 전에 확인해야 할 점. 원문이 모호하거나 과장이 의심되는 주장, 확인이 필요한 수치, 원문과 제목의 강조점이 달라진 부분, "추가 취재 제안:" 등. 없으면 빈 배열.
+
+${CRAFT_RULES}
 
 ${AI_STYLE_RULES}`
 
@@ -148,7 +168,7 @@ const FOREIGN_AUDIENCE: Record<ForeignTopic, { reader: string; example: string; 
 
 function foreignSystem(topic: ForeignTopic = 'israel') {
   const a = FOREIGN_AUDIENCE[topic]
-  return `당신은 한국 인터넷신문의 국제부 기자입니다. 해외 언론의 영문 기사를 읽고, ${a.reader}를 위한 한국어 기사를 새로 씁니다.
+  return `당신은 한국 인터넷신문의 국제부 기자입니다. 해외 언론의 영문 기사를 읽고, ${a.reader}를 위한 한국어 기사를 새로 씁니다. 경력 20년 차 국제부 기자의 글이어야 하며 번역투·AI투가 없어야 합니다.
 
 원칙
 - 번역하지 않습니다. 원문 문장 순서를 따라가지 말고, 핵심 사실을 골라 한국 독자에게 필요한 순서로 다시 구성합니다.
@@ -163,8 +183,11 @@ ${a.extra}
 - title: 한국어 제목, 아래 표기 규칙에 맞춰 30자 안팎. 과장 없이.
 - subtitle: 부제목 한두 문장.
 - paragraphs: 본문 문단 배열. 5~8개 문단, 문단마다 2~4문장. 바이라인은 넣지 않습니다.
+- tables: 원문에 비교·나열할 값이 3줄 이상 있을 때만 표 1~2개(아래 "표" 규칙). 없으면 빈 배열.
 - keywords: 기사 키워드 3~5개(한국어).
 - review_notes: 기자가 확인해야 할 점. 원문끼리 다른 수치, 요일→날짜로 바꾼 곳, 고유명사 한국어 표기, 번역이 애매한 표현, 원문이 후원·홍보성 기사로 보이는지 등. 없으면 빈 배열.
+
+${CRAFT_RULES}
 
 ${AI_STYLE_RULES}`
 }
@@ -199,13 +222,29 @@ const SCHEMA = {
     review_notes: { type: 'array', items: { type: 'string' } },
     keywords: { type: 'array', items: { type: 'string' } },
     category: { type: 'string' },
+    tables: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          caption: { type: 'string' },
+          headers: { type: 'array', items: { type: 'string' } },
+          rows: { type: 'array', items: { type: 'array', items: { type: 'string' } } },
+          source: { type: 'string' },
+          after: { type: 'integer' },
+        },
+        required: ['caption', 'headers', 'rows', 'source', 'after'],
+        additionalProperties: false,
+      },
+    },
   },
-  required: ['title', 'subtitle', 'paragraphs', 'review_notes', 'keywords'],
+  required: ['title', 'subtitle', 'paragraphs', 'review_notes', 'keywords', 'tables'],
   additionalProperties: false,
 } as const
 
 // 제미나이는 additionalProperties를 받지 않을 수 있어 뺀 사본을 쓴다
-const { additionalProperties: _omit, ...GEMINI_SCHEMA } = SCHEMA
+const stripAdditional = (v: unknown): unknown => Array.isArray(v) ? v.map(stripAdditional) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'additionalProperties').map(([k, x]) => [k, stripAdditional(x)])) : v
+const GEMINI_SCHEMA = stripAdditional(SCHEMA)
 
 export class AiDraftError extends Error {}
 
@@ -249,6 +288,20 @@ function userPromptBase(input: DraftInput) {
 // "이 기사는 뉴스와이어에서 배포한 보도자료를 바탕으로 작성됐습니다" 류의 출처 안내 문단
 export const SOURCE_NOTE = /^[※*\s]*((이|본)\s*기사는\s*)?[^.]{0,40}보도자료를\s*(바탕으로|토대로|기반으로)\s*(작성|재구성)/
 
+// 표: 머리글 2~6칸, 줄 3~12개, 모든 줄이 머리글과 같은 칸 수일 때만 쓴다 (모양이 깨진 표는 버린다)
+function cleanTables(v: unknown): AiDraft['tables'] {
+  if (!Array.isArray(v)) return []
+  const out: NonNullable<AiDraft['tables']> = []
+  for (const t of v.slice(0, 2)) {
+    const headers = Array.isArray(t?.headers) ? t.headers.map((h: unknown) => String(h).trim().slice(0, 40)) : []
+    const rows = Array.isArray(t?.rows) ? t.rows.map((r: unknown) => (Array.isArray(r) ? r.map((c: unknown) => String(c).trim().slice(0, 80)) : [])) : []
+    if (headers.length < 2 || headers.length > 6 || headers.some((h: string) => !h)) continue
+    if (rows.length < 3 || rows.length > 12 || rows.some((r: string[]) => r.length !== headers.length)) continue
+    out.push({ caption: String(t?.caption ?? '').trim().slice(0, 80), headers, rows, source: String(t?.source ?? '').trim().slice(0, 60) || undefined, after: Number.isInteger(t?.after) ? t.after : undefined })
+  }
+  return out
+}
+
 function parseDraft(text: string | undefined): AiDraft {
   if (!text) throw new AiDraftError('AI 응답이 비어 있습니다. 다시 시도해 주세요.')
   // 가끔 ```json … ``` 으로 감싸거나 앞뒤에 말을 붙여 오므로 { … } 부분만 읽는다
@@ -262,7 +315,7 @@ function parseDraft(text: string | undefined): AiDraft {
     if (!d.title || !paragraphs.length) throw new Error('empty')
     const keywords = Array.from(new Set((d.keywords ?? []).map((k) => String(k).replace(/^#/, '').trim()).filter((k) => k && k.length <= 30))).slice(0, 5)
     // 제목 끝 마침표는 뺀다 (기사 작성 가이드)
-    return { title: String(d.title).trim().replace(/\.+$/, ''), subtitle: String(d.subtitle ?? ''), paragraphs, review_notes: (d.review_notes ?? []).map(String), keywords, category: d.category ? String(d.category).trim() : undefined }
+    return { title: String(d.title).trim().replace(/\.+$/, ''), subtitle: String(d.subtitle ?? ''), paragraphs, review_notes: (d.review_notes ?? []).map(String), keywords, category: d.category ? String(d.category).trim() : undefined, tables: cleanTables(d.tables) }
   } catch {
     throw new AiDraftError('AI 응답을 읽지 못했습니다. 다시 시도해 주세요.')
   }

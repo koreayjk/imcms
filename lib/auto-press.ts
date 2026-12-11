@@ -2,6 +2,7 @@ import { pickRegionByline } from './region-byline'
 import { bylineTag } from './byline'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { isNonPhotoImage } from './press-quality'
+import { draftBlocks } from './ai-body'
 import { AiDraftError, activeModel, aiReady, draftWithModel, type AiDraft } from './ai-draft'
 import { checkLegal, legalModel } from './ai-legal'
 import type { LegalCheck } from './legal-types'
@@ -343,7 +344,7 @@ export async function runAutoArticle(supabase: SupabaseClient, secret: string, o
 
       // 6) 본문 HTML
       const reporter = bylineFor(p.cfg, r)
-      const html = paras.map((x) => `<p>${escapeHtml(x)}</p>`)
+      const html = draftBlocks(paras, draft.tables)
       const photoHtml = `<img src="${escapeHtml(photo.src)}" alt="${escapeHtml(photo.caption)}"><p><em>▲ ${escapeHtml(photo.caption)}</em></p>`
       let body = [html[0], photoHtml, ...html.slice(1)].join('')
       if (!english) {
