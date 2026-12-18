@@ -347,9 +347,9 @@ export default async function PressPage(props: Props) {
           {tab === 'rec' && canPick && (hiddenIds.length > 0 || showHidden) && (
             <p className={`flex flex-wrap items-center gap-x-2 border-b border-line px-4 py-2 text-[12.5px] md:px-5 ${showHidden ? 'bg-[#FFF8E6] text-[#6B4E00]' : 'text-muted'}`}>
               {showHidden
-                ? <><span className="font-semibold">{t(`가린 자료 ${rows.length}건 (최근 가린 순, 최대 100건)`, `${rows.length} hidden releases (most recently hidden first, up to 100)`)}</span> {t('체크하고 “되돌리기”를 누르면 맞춤 자료에 다시 나옵니다.', 'Check them and press “Restore” to show them in My feed again.')}</>
-                : t(`가린 자료 ${hiddenIds.length}건이 있습니다.`, `${hiddenIds.length} releases are hidden.`)}
-              <Link href={showHidden ? '/press' : '/press?hid=1'} className="font-semibold text-ink underline">{showHidden ? t('맞춤 자료로 돌아가기', 'Back to My feed') : t('가린 자료 보기·되돌리기', 'View / restore hidden')}</Link>
+                ? <><span className="font-semibold">{t(`정리한 자료 ${rows.length}건 (최근 정리한 순, 최대 100건)`, `${rows.length} removed releases (most recent first, up to 100)`)}</span> {t('체크하고 “되돌리기”를 누르면 맞춤 자료에 다시 나옵니다. (원본은 지워지지 않았습니다)', 'Check them and press “Restore” to show them in My feed again. (The originals were never deleted.)')}</>
+                : t(`목록에서 정리한 자료 ${hiddenIds.length}건이 있습니다.`, `${hiddenIds.length} releases were removed from your list.`)}
+              <Link href={showHidden ? '/press' : '/press?hid=1'} className="font-semibold text-ink underline">{showHidden ? t('맞춤 자료로 돌아가기', 'Back to My feed') : t('정리한 자료 보기·되돌리기', 'View / restore removed')}</Link>
             </p>
           )}
           {tiered && hasFeed && !showHidden && (

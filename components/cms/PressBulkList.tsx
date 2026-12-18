@@ -56,12 +56,12 @@ export default function PressBulkList({ rows, canHide = false, hiddenView = fals
 
   const okCount = results.filter((r) => r.ok).length
 
-  // 맞춤 자료에서 가리기 / 가린 자료 되돌리기 (편집장 이상). 원본은 지우지 않는다
+  // 맞춤 자료에서 목록 정리(가리기) / 정리한 자료 되돌리기 (편집장 이상). 원본은 지우지 않는다
   const hideRun = async () => {
     if (!picked.length || hiding) return
     const msg = hiddenView
       ? t(`선택한 ${picked.length}건을 맞춤 자료에 다시 나오게 할까요?`, `Restore the ${picked.length} selected releases to My feed?`)
-      : t(`선택한 ${picked.length}건을 맞춤 자료에서 가릴까요?\n보도자료 원본은 지워지지 않고, 이 매체의 맞춤 자료에서만 안 보입니다. 위쪽 “가린 자료 보기”에서 되돌릴 수 있습니다.`, `Hide the ${picked.length} selected releases from My feed?\nThe releases themselves are not deleted; they are only hidden for this outlet. You can restore them under “View / restore hidden”.`)
+      : t(`선택한 ${picked.length}건을 내 목록에서 정리할까요?\n보도자료 원본은 지워지지 않고(다른 매체에는 그대로 보입니다), 이 매체의 맞춤 자료 목록에서만 빠집니다. 위쪽 “정리한 자료 보기”에서 되돌릴 수 있습니다.`, `Remove the ${picked.length} selected releases from your list?\nThe releases themselves are not deleted (other outlets still see them); they only leave this outlet’s My feed. You can restore them under “View / restore removed”.`)
     if (!window.confirm(msg)) return
     setHiding(true)
     setHideNote('')
@@ -69,7 +69,7 @@ export default function PressBulkList({ rows, canHide = false, hiddenView = fals
     setHiding(false)
     if (r.error) { setHideNote(r.error); return }
     setPicked([])
-    setHideNote(hiddenView ? t(`${r.n ?? 0}건을 되돌렸습니다.`, `${r.n ?? 0} restored.`) : t(`${r.n ?? 0}건을 가렸습니다.`, `${r.n ?? 0} hidden.`))
+    setHideNote(hiddenView ? t(`${r.n ?? 0}건을 되돌렸습니다.`, `${r.n ?? 0} restored.`) : t(`${r.n ?? 0}건을 내 목록에서 정리했습니다.`, `${r.n ?? 0} removed from your list.`))
     router.refresh()
   }
 
@@ -99,7 +99,7 @@ export default function PressBulkList({ rows, canHide = false, hiddenView = fals
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {canHide && (
               <button type="button" disabled={picked.length === 0 || hiding || running} onClick={hideRun} className="btn-secondary px-3 py-1.5 text-[12.5px] disabled:opacity-40">
-                {hiding ? t('처리 중…', 'Working…') : hiddenView ? t(`선택한 ${picked.length}건 되돌리기`, `Restore ${picked.length}`) : t(`선택한 ${picked.length}건 가리기`, `Hide ${picked.length}`)}
+                {hiding ? t('처리 중…', 'Working…') : hiddenView ? t(`선택한 ${picked.length}건 되돌리기`, `Restore ${picked.length}`) : t(`선택한 ${picked.length}건 목록에서 정리`, `Remove ${picked.length} from list`)}
               </button>
             )}
             {!hiddenView && (
