@@ -12,7 +12,7 @@ import PendingButton from '@/components/cms/PendingButton'
 import RevisionHistory, { type Revision } from '@/components/cms/RevisionHistory'
 import LegalReview from '@/components/cms/LegalReview'
 import type { LegalCheck } from '@/lib/legal-types'
-import { deleteArticle } from '../actions'
+import { deleteArticle, setArchived } from '../actions'
 import BackLink from '@/components/cms/BackLink'
 import { bylineLabel } from '@/lib/byline'
 
@@ -163,6 +163,17 @@ export default async function ArticleDetailPage(
             <a href={outletHomeUrl((article as { outlet?: { id: string; domain: string | null } | null }).outlet, `/news/${article.id}`)} target="_blank" rel="noopener" className="btn-secondary">{t('홈페이지에서 보기 ↗', 'View on site ↗')}</a>
           )}
           <CopyLinkButton articleId={article.id} className="btn-secondary" />
+          {canDelete && (
+            <form action={setArchived.bind(null, article.id, article.status !== 'archived')}>
+              <PendingButton
+                pending="…"
+                confirm={article.status === 'archived' ? undefined : `${t('이 기사를 보관할까요?\n삭제되지 않고 비공개로 남습니다.', 'Archive this story?\nIt is kept, but hidden from the site.')}${article.status === 'published' ? t('\n홈페이지에서는 바로 내려갑니다.', '\nIt will be taken down from the site immediately.') : ''}`}
+                className="btn-secondary"
+              >
+                {article.status === 'archived' ? t('꺼내기', 'Restore') : t('보관', 'Archive')}
+              </PendingButton>
+            </form>
+          )}
           {canDelete && (
             <form action={deleteArticle.bind(null, article.id)}>
               <PendingButton

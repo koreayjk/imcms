@@ -290,10 +290,10 @@ export default async function PressPage(props: Props) {
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6 md:gap-4">
         <div>
           <h1 className="text-[22px] font-bold tracking-tight">{t('보도자료함', 'Press releases')}</h1>
-          <p className="mt-1 text-[13px] text-muted">{t('정부·기관·기업 보도자료를 30분마다 자동으로 모읍니다. 내 메일로 온 보도자료도 “메일로 받기”를 설정하면 자동으로 들어옵니다(프리미엄 포함, 베이직·스탠다드는 부가 서비스).', 'Press releases from government agencies, institutions, and companies are collected automatically every 30 minutes. Press releases sent to your own email also arrive automatically once you set up “Receive by email” (included with Premium; an add-on for Basic and Standard).')}</p>
+          <p className="mt-1 text-[13px] text-muted">{t('정부·기관·기업 보도자료를 30분마다 자동으로 모읍니다.', 'Press releases from government agencies, institutions and companies are collected automatically every 30 minutes.')}</p>
         </div>
         <div className="flex gap-2">
-          <Link href="/press/email" className="btn-secondary bg-white">{t('✉ 메일로 받기 설정', '✉ Email setup')}</Link>
+          <Link href="/press/email" title={t('내 메일로 온 보도자료도 자동으로 들어오게 합니다 (프리미엄 포함, 베이직·스탠다드는 부가 서비스)', 'Have press releases sent to your own email arrive here automatically (included with Premium; an add-on for Basic and Standard)')} className="btn-secondary bg-white">{t('✉ 메일로 받기 설정', '✉ Email setup')}</Link>
           <Link href="/press/new" className="btn-primary">{t('+ 직접 등록', '+ Add manually')}</Link>
         </div>
       </div>
@@ -336,41 +336,53 @@ export default async function PressPage(props: Props) {
               suggestions={Array.from(new Set([...sectionNames, ...keywords])).slice(0, 40)}
             />
           )}
-          <p className="flex flex-wrap items-center gap-x-2 border-b border-line px-4 py-2 text-[12px] text-muted md:px-5">
-            {showOld
-              ? t('지난 자료까지 모두 보는 중입니다.', 'Showing older releases too.')
-              : t(`최근 ${RECENT_DAYS}일 자료만 보입니다.${hiddenUsed ? ` 이미 기사로 쓴 ${hiddenUsed}건은 숨겼습니다.` : ''}`, `Showing the last ${RECENT_DAYS} days only.${hiddenUsed ? ` ${hiddenUsed} already used in stories are hidden.` : ''}`)}
-            <Link href={href({ old: showOld ? undefined : '1', page: undefined })} className="font-semibold text-ink underline">{showOld ? t(`최근 ${RECENT_DAYS}일만 보기`, `Last ${RECENT_DAYS} days only`) : t('지난 자료까지 보기', 'Show older')}</Link>
-          </p>
+          <div className={`flex flex-wrap items-center gap-x-2.5 gap-y-1 border-b border-line px-4 py-2 text-[12.5px] md:px-5 ${showHidden ? 'bg-[#FFF8E6] text-[#6B4E00]' : 'text-muted'}`}>
+            {showHidden ? (
+              <>
+                <span className="font-semibold">{t(`정리한 자료 ${rows.length}건 (최근 정리한 순, 최대 100건)`, `${rows.length} removed releases (most recent first, up to 100)`)}</span>
+                <span>{t('체크하고 “되돌리기”를 누르면 맞춤 자료에 다시 나옵니다. 원본은 지워지지 않았습니다.', 'Check them and press “Restore” to show them in My feed again. The originals were never deleted.')}</span>
+                <Link href="/press" className="font-semibold text-ink underline">{t('맞춤 자료로 돌아가기', 'Back to My feed')}</Link>
+              </>
+            ) : (
+              <>
+                <span>{showOld ? t('지난 자료까지 모두', 'Including older releases') : t(`최근 ${RECENT_DAYS}일`, `Last ${RECENT_DAYS} days`)}{hiddenUsed ? t(` · 기사로 쓴 ${hiddenUsed}건 숨김`, ` · ${hiddenUsed} already used are hidden`) : ''}</span>
+                <Link href={href({ old: showOld ? undefined : '1', page: undefined })} className="font-semibold text-ink underline">{showOld ? t(`최근 ${RECENT_DAYS}일만 보기`, `Last ${RECENT_DAYS} days only`) : t('지난 자료까지 보기', 'Show older')}</Link>
+                {tab === 'rec' && canPick && hiddenIds.length > 0 && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span>{t(`정리한 자료 ${hiddenIds.length}건`, `${hiddenIds.length} removed`)}</span>
+                    <Link href="/press?hid=1" className="font-semibold text-ink underline">{t('보기·되돌리기', 'View / restore')}</Link>
+                  </>
+                )}
+              </>
+            )}
+          </div>
           {searchParams.msg && <p className="border-b border-line bg-[#FFF8E6] px-4 py-2.5 text-[12.5px] text-[#6B4E00] md:px-5">{searchParams.msg.slice(0, 200)}</p>}
 
-          {tab === 'rec' && canPick && (hiddenIds.length > 0 || showHidden) && (
-            <p className={`flex flex-wrap items-center gap-x-2 border-b border-line px-4 py-2 text-[12.5px] md:px-5 ${showHidden ? 'bg-[#FFF8E6] text-[#6B4E00]' : 'text-muted'}`}>
-              {showHidden
-                ? <><span className="font-semibold">{t(`가린 자료 ${rows.length}건 (최근 가린 순, 최대 100건)`, `${rows.length} hidden releases (most recently hidden first, up to 100)`)}</span> {t('체크하고 “되돌리기”를 누르면 맞춤 자료에 다시 나옵니다.', 'Check them and press “Restore” to show them in My feed again.')}</>
-                : t(`가린 자료 ${hiddenIds.length}건이 있습니다.`, `${hiddenIds.length} releases are hidden.`)}
-              <Link href={showHidden ? '/press' : '/press?hid=1'} className="font-semibold text-ink underline">{showHidden ? t('맞춤 자료로 돌아가기', 'Back to My feed') : t('가린 자료 보기·되돌리기', 'View / restore hidden')}</Link>
-            </p>
-          )}
           {tiered && hasFeed && !showHidden && (
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-[#F1F6FF] px-4 py-2.5 text-[12.5px] text-[#27456F] md:px-5">
-              <span className="mr-1 font-semibold">{t('지역별로 보기', 'View by region')}</span>
-              {[{ key: '', label: t('모두', 'All') }, ...REGION_CHIPS.filter((c) => (regionCounts.get(c.key) ?? 0) > 0)].map((c) => (
-                <Link key={c.key || 'all'} href={`/press${c.key || kwSel ? '?' : ''}${[c.key && `rg=${c.key}`, kwSel && `kw=${encodeURIComponent(kwSel)}`].filter(Boolean).join('&')}`} aria-current={rgSel === c.key ? 'true' : undefined} className={`rounded-full border px-3 py-1 text-[12px] ${rgSel === c.key ? 'border-ink bg-ink text-white' : 'border-[#27456F]/30 bg-white text-[#27456F] hover:border-ink'}`}>
-                  {c.label} <span className="tabular-nums opacity-70">{c.key ? regionCounts.get(c.key) : allRows.length}</span>
-                </Link>
-              ))}
-              <span className="ml-1 text-[#27456F]/80">{t('숫자는 보도자료 건수입니다(출처 수가 아닙니다). 맞춤 자료는 “전체” 탭에서 정합니다.', 'Numbers are counts of press releases, not sources. Set up My feed in the “All” tab.')}</span>
-            </div>
-          )}
-          {tiered && hasFeed && !showHidden && kwCounts.size > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5 border-b border-line bg-[#F8F6FF] px-4 py-2.5 text-[12.5px] text-[#4A3A7A] md:px-5">
-              <span className="mr-1 font-semibold">{t('키워드별로 보기', 'View by keyword')}</span>
-              {[{ key: '', label: t('모두', 'All') }, ...[...kwCounts.keys()].map((k) => ({ key: k, label: `#${k}` }))].map((c) => (
-                <Link key={c.key || 'all'} href={`/press${c.key || rgSel ? '?' : ''}${[rgSel && `rg=${rgSel}`, c.key && `kw=${encodeURIComponent(c.key)}`].filter(Boolean).join('&')}`} aria-current={kwSel === c.key ? 'true' : undefined} className={`rounded-full border px-3 py-1 text-[12px] ${kwSel === c.key ? 'border-ink bg-ink text-white' : 'border-[#4A3A7A]/30 bg-white text-[#4A3A7A] hover:border-ink'}`}>
-                  {c.label} <span className="tabular-nums opacity-70">{c.key ? kwCounts.get(c.key) : allRows.length}</span>
-                </Link>
-              ))}
+            <div className="space-y-2 border-b border-line bg-[#F8F9FA] px-4 py-3 md:px-5">
+              <div className="flex items-center gap-2">
+                <span className="w-[52px] shrink-0 text-[12px] font-semibold text-muted" title={t('숫자는 보도자료 건수입니다(출처 수가 아닙니다). 맞춤 자료는 “전체” 탭에서 정합니다.', 'Numbers are counts of press releases, not sources. Set up My feed in the “All” tab.')}>{t('지역', 'Region')}</span>
+                <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-0.5">
+                  {[{ key: '', label: t('모두', 'All') }, ...REGION_CHIPS.filter((c) => (regionCounts.get(c.key) ?? 0) > 0)].map((c) => (
+                    <Link key={c.key || 'all'} href={`/press${c.key || kwSel ? '?' : ''}${[c.key && `rg=${c.key}`, kwSel && `kw=${encodeURIComponent(kwSel)}`].filter(Boolean).join('&')}`} aria-current={rgSel === c.key ? 'true' : undefined} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] ${rgSel === c.key ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-ink'}`}>
+                      {c.label} <span className="tabular-nums opacity-60">{c.key ? regionCounts.get(c.key) : allRows.length}</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+              {kwCounts.size > 0 && (
+                <div className="flex items-center gap-2">
+                  <span className="w-[52px] shrink-0 text-[12px] font-semibold text-muted">{t('키워드', 'Keyword')}</span>
+                  <div className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-0.5">
+                    {[{ key: '', label: t('모두', 'All') }, ...[...kwCounts.keys()].map((k) => ({ key: k, label: `#${k}` }))].map((c) => (
+                      <Link key={c.key || 'all'} href={`/press${c.key || rgSel ? '?' : ''}${[rgSel && `rg=${rgSel}`, c.key && `kw=${encodeURIComponent(c.key)}`].filter(Boolean).join('&')}`} aria-current={kwSel === c.key ? 'true' : undefined} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] ${kwSel === c.key ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink hover:border-ink'}`}>
+                        {c.label} <span className="tabular-nums opacity-60">{c.key ? kwCounts.get(c.key) : allRows.length}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
           {tab === 'rec' && !hasFeed && (

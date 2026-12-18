@@ -56,12 +56,12 @@ export default function PressBulkList({ rows, canHide = false, hiddenView = fals
 
   const okCount = results.filter((r) => r.ok).length
 
-  // 맞춤 자료에서 가리기 / 가린 자료 되돌리기 (편집장 이상). 원본은 지우지 않는다
+  // 맞춤 자료에서 목록 정리(가리기) / 정리한 자료 되돌리기 (편집장 이상). 원본은 지우지 않는다
   const hideRun = async () => {
     if (!picked.length || hiding) return
     const msg = hiddenView
       ? t(`선택한 ${picked.length}건을 맞춤 자료에 다시 나오게 할까요?`, `Restore the ${picked.length} selected releases to My feed?`)
-      : t(`선택한 ${picked.length}건을 맞춤 자료에서 가릴까요?\n보도자료 원본은 지워지지 않고, 이 매체의 맞춤 자료에서만 안 보입니다. 위쪽 “가린 자료 보기”에서 되돌릴 수 있습니다.`, `Hide the ${picked.length} selected releases from My feed?\nThe releases themselves are not deleted; they are only hidden for this outlet. You can restore them under “View / restore hidden”.`)
+      : t(`선택한 ${picked.length}건을 내 목록에서 정리할까요?\n보도자료 원본은 지워지지 않고(다른 매체에는 그대로 보입니다), 이 매체의 맞춤 자료 목록에서만 빠집니다. 위쪽 “정리한 자료 보기”에서 되돌릴 수 있습니다.`, `Remove the ${picked.length} selected releases from your list?\nThe releases themselves are not deleted (other outlets still see them); they only leave this outlet’s My feed. You can restore them under “View / restore removed”.`)
     if (!window.confirm(msg)) return
     setHiding(true)
     setHideNote('')
@@ -69,7 +69,7 @@ export default function PressBulkList({ rows, canHide = false, hiddenView = fals
     setHiding(false)
     if (r.error) { setHideNote(r.error); return }
     setPicked([])
-    setHideNote(hiddenView ? t(`${r.n ?? 0}건을 되돌렸습니다.`, `${r.n ?? 0} restored.`) : t(`${r.n ?? 0}건을 가렸습니다.`, `${r.n ?? 0} hidden.`))
+    setHideNote(hiddenView ? t(`${r.n ?? 0}건을 되돌렸습니다.`, `${r.n ?? 0} restored.`) : t(`${r.n ?? 0}건을 내 목록에서 정리했습니다.`, `${r.n ?? 0} removed from your list.`))
     router.refresh()
   }
 
@@ -99,31 +99,31 @@ export default function PressBulkList({ rows, canHide = false, hiddenView = fals
           <div className="ml-auto flex flex-wrap items-center gap-2">
             {canHide && (
               <button type="button" disabled={picked.length === 0 || hiding || running} onClick={hideRun} className="btn-secondary px-3 py-1.5 text-[12.5px] disabled:opacity-40">
-                {hiding ? t('처리 중…', 'Working…') : hiddenView ? t(`선택한 ${picked.length}건 되돌리기`, `Restore ${picked.length}`) : t(`선택한 ${picked.length}건 가리기`, `Hide ${picked.length}`)}
+                {hiding ? t('처리 중…', 'Working…') : hiddenView ? t(`선택한 ${picked.length}건 되돌리기`, `Restore ${picked.length}`) : t(`선택한 ${picked.length}건 목록에서 정리`, `Remove ${picked.length} from list`)}
               </button>
             )}
             {!hiddenView && (
-              <button type="button" disabled={aiIds.length === 0 || aiIds.length > MAX || running} onClick={run} className="btn-primary px-3.5 py-1.5 text-[12.5px] disabled:opacity-40" title={aiIds.length > MAX ? t(`AI 기사 만들기는 한 번에 ${MAX}건까지입니다`, `AI stories: up to ${MAX} at a time`) : undefined}>
+              <button type="button" disabled={aiIds.length === 0 || aiIds.length > MAX || running} onClick={run} className="btn-primary px-3.5 py-1.5 text-[12.5px] disabled:opacity-40" title={aiIds.length > MAX ? t(`AI 기사 만들기는 한 번에 ${MAX}건까지입니다`, `AI stories: up to ${MAX} at a time`) : t('원문이 짧으면 분량을 채우려고 내용을 지어내지 않고 짧게 씁니다.', 'If the source is short, the draft stays short rather than inventing content.')}>
                 {running ? t('만드는 중…', 'Creating…') : t(`AI 기사로 만들어 승인대기로${aiIds.length ? ` (${aiIds.length}건)` : ''}`, `Create AI stories → pending review${aiIds.length ? ` (${aiIds.length})` : ''}`)}
               </button>
             )}
           </div>
         </div>
         {hideNote && <p role="status" className="mt-2 text-[12.5px] font-semibold text-ink">{hideNote}</p>}
-        {!hiddenView && aiUsage && aiUsage.limit != null && (
-          <p className={`mt-2 text-[12.5px] font-semibold ${aiUsage.used >= aiUsage.limit ? 'text-danger' : aiUsage.used >= aiUsage.limit * 0.8 ? 'text-draft' : 'text-ink'}`} role="status">
-            {t(`이번 달 AI 사용 ${aiUsage.used.toLocaleString()}/${aiUsage.limit.toLocaleString()}회`, `AI used this month: ${aiUsage.used.toLocaleString()} / ${aiUsage.limit.toLocaleString()}`)}
-            <span className="ml-1.5 font-normal text-muted">
-              {aiUsage.used >= aiUsage.limit
-                ? t('(한도를 다 썼습니다)', '(limit reached)')
-                : t(`(초안·법적 검수 합계 · ${(aiUsage.limit - aiUsage.used).toLocaleString()}회 남음)`, `(drafts + legal checks · ${(aiUsage.limit - aiUsage.used).toLocaleString()} left)`)}
-              {aiUsage.mineLimit != null && <> · {t(`내 몫 ${(aiUsage.mineUsed ?? 0).toLocaleString()}/${aiUsage.mineLimit.toLocaleString()}회`, `Mine ${(aiUsage.mineUsed ?? 0).toLocaleString()} / ${aiUsage.mineLimit.toLocaleString()}`)}</>}
-            </span>
+        {!hiddenView && (
+          <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-[12px] text-muted">
+            {aiUsage && aiUsage.limit != null && (
+              <span className={`font-semibold ${aiUsage.used >= aiUsage.limit ? 'text-danger' : aiUsage.used >= aiUsage.limit * 0.8 ? 'text-draft' : 'text-ink'}`} role="status" title={t('초안·법적 검수 합계', 'Drafts + legal checks')}>
+                {t(`이번 달 AI ${aiUsage.used.toLocaleString()}/${aiUsage.limit.toLocaleString()}회`, `AI this month ${aiUsage.used.toLocaleString()} / ${aiUsage.limit.toLocaleString()}`)}
+                <span className="ml-1 font-normal text-muted">
+                  {aiUsage.used >= aiUsage.limit ? t('· 한도를 다 썼습니다', '· limit reached') : t(`· ${(aiUsage.limit - aiUsage.used).toLocaleString()}회 남음`, `· ${(aiUsage.limit - aiUsage.used).toLocaleString()} left`)}
+                  {aiUsage.mineLimit != null && <> · {t(`내 몫 ${(aiUsage.mineUsed ?? 0).toLocaleString()}/${aiUsage.mineLimit.toLocaleString()}회`, `Mine ${(aiUsage.mineUsed ?? 0).toLocaleString()} / ${aiUsage.mineLimit.toLocaleString()}`)}</>}
+                </span>
+              </span>
+            )}
+            <span>{t('AI가 초안을 써서 승인대기로 보냅니다. 발행은 편집장이 확인한 뒤에 합니다.', 'AI writes a draft and sends it to pending review; an editor publishes after checking.')}</span>
           </p>
         )}
-        {!hiddenView && <p className="mt-2 text-[11.5px] leading-relaxed text-muted">
-          {t('체크한 보도자료를 AI가 기사 초안으로 써서 승인대기로 보냅니다. 발행은 편집장이 확인한 뒤에 합니다. 원문이 짧으면 분량을 채우려고 내용을 지어내지 않고 짧게 씁니다.', 'AI writes a draft story from each checked release and sends it to pending review; an editor publishes after checking. If the source is short, the draft stays short rather than inventing content.')}
-        </p>}
       </div>
 
       {(progress || results.length > 0) && (

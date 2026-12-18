@@ -53,7 +53,7 @@ type Props = {
   settingsReady?: boolean
 }
 
-type Mode = 'draft' | 'review' | 'publish'
+type Mode = 'draft' | 'review' | 'publish' | 'archive'
 
 const IMG_SRC = /<img[^>]+src="([^"]+)"[^>]*>/gi
 
@@ -230,8 +230,9 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
   }
 
   async function save(mode: Mode) {
-    const legalCheck = mode === 'draft' ? null : currentLegal
-    if (!validate(mode !== 'draft')) return
+    const legalCheck = mode === 'draft' || mode === 'archive' ? null : currentLegal
+    if (!validate(mode !== 'draft' && mode !== 'archive')) return
+    if (mode === 'archive' && !window.confirm(`${t('이 기사를 보관할까요?\n삭제되지 않고 비공개로 남으며, 기사목록의 보관 탭에서 다시 볼 수 있습니다.', 'Archive this story?\nIt is kept, but hidden from the site, and can be found in the Archived tab.')}${status === 'published' ? t('\n홈페이지에서는 바로 내려갑니다.', '\nIt will be taken down from the site immediately.') : ''}`)) return
     const chosenAt = fromKstInput(pubAt, zone)
     // 지금 발행은 미리보기에서 확인했으니 다시 묻지 않고, 예약·지난 날짜만 한 번 더 확인한다
     if (mode === 'publish' && chosenAt) {
@@ -251,7 +252,9 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
     // 발행 전 기사는 정한 일시를 같이 저장해 두고(편집장이 승인할 때 그대로 쓴다), 발행된 기사는 일시만 고친다
     if (mode !== 'publish') payload.published_at = chosenAt ?? (status === 'published' ? article?.published_at ?? null : null)
 
-    if (mode === 'review') {
+    if (mode === 'archive') {
+      payload.status = 'archived' // 쓰던 내용을 저장하면서 보관함으로 보낸다
+    } else if (mode === 'review') {
       payload.status = 'in_review'
     } else if (mode === 'publish') {
       payload.status = 'published'
@@ -311,6 +314,11 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
     if (id) await refreshArticlePages(id).catch(() => {})
 
     setSaving(null)
+    if (mode === 'archive') {
+      router.push('/articles?archived=1')
+      router.refresh()
+      return
+    }
     if (mode === 'draft') {
       setSavedAt(new Date().toLocaleTimeString(lang === 'en' ? 'en-US' : 'ko-KR', { hour: '2-digit', minute: '2-digit' }))
       if (!article) router.replace(`/articles/${id}/edit`)
@@ -866,6 +874,11 @@ export default function ArticleEditor({ article, categories, userId, outletId, o
             >
               {checking ? t('검수 중…', 'Reviewing…') : currentLegal ? t('AI 검수 ✓', 'AI review ✓') : t('AI 검수', 'AI review')}
             </button>
+            {status !== 'archived' && (
+              <button type="button" onClick={() => save('archive')} disabled={!!saving || checking} title={t('지우지 않고 비공개로 보관합니다. 기사목록의 보관 탭에서 다시 볼 수 있습니다', 'Keep it without publishing. Find it later in the Archived tab')} className="btn-secondary whitespace-nowrap !px-1.5 !text-[13px] sm:!px-2 md:!px-5 md:!text-sm">
+                {saving === 'archive' ? t('보관 중…', 'Archiving…') : t('보관', 'Archive')}
+              </button>
+            )}
             {status !== 'published' && status !== 'in_review' && (
               <button type="button" onClick={() => submit('review')} disabled={!!saving || checking} className="btn-review whitespace-nowrap !px-1.5 !text-[13px] sm:!px-2 md:!px-5 md:!text-sm">
                 {saving === 'review' ? t('신청 중…', 'Submitting…') : t('승인신청', 'Submit for review')}

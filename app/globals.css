@@ -17,6 +17,7 @@ html { overflow-x: hidden; overflow-x: clip; overscroll-behavior-x: none; }
 .status-published { @apply bg-published/10 text-published; }
 .status-scheduled { @apply bg-[#7C3AED]/10 text-[#6D28D9]; }
 .status-rejected  { @apply bg-danger/10 text-danger; }
+.status-archived  { @apply bg-ink/10 text-muted; }
 
 /* 기사 본문 렌더링 */
 .article-body { @apply text-sm leading-7 whitespace-pre-wrap; }

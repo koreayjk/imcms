@@ -23,8 +23,8 @@ export function titleSimilarity(a: string, b: string) {
   return (2 * common) / (x.size + y.size)
 }
 
-const STATUS: Record<string, string> = { draft: '작성중', in_review: '승인대기', published: '발행', rejected: '반려' }
-const STATUS_EN: Record<string, string> = { draft: 'Draft', in_review: 'Pending approval', published: 'Published', rejected: 'Rejected' }
+const STATUS: Record<string, string> = { draft: '작성중', in_review: '승인대기', published: '발행', rejected: '반려', archived: '보관' }
+const STATUS_EN: Record<string, string> = { draft: 'Draft', in_review: 'Pending approval', published: 'Published', rejected: 'Rejected', archived: 'Archived' }
 
 export async function duplicateNotes(supabase: SupabaseClient, outletId: string | null, title: string, pressId?: string | null, lang: CmsLang = 'ko'): Promise<string[]> {
   const t = makeT(lang)

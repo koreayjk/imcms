@@ -1,5 +1,5 @@
 export type UserRole = 'reporter' | 'editor' | 'admin'
-export type ArticleStatus = 'draft' | 'in_review' | 'published' | 'rejected'
+export type ArticleStatus = 'draft' | 'in_review' | 'published' | 'rejected' | 'archived'
 
 export interface Profile {
   id: string
@@ -73,6 +73,7 @@ export const STATUS_LABEL: Record<ArticleStatus, string> = {
   in_review: '승인신청',
   published: '발행',
   rejected: '반려',
+  archived: '보관',
 }
 
 export const ROLE_LABEL: Record<UserRole, string> = {
@@ -87,6 +88,7 @@ export const STATUS_LABEL_EN: Record<ArticleStatus, string> = {
   in_review: 'In review',
   published: 'Published',
   rejected: 'Rejected',
+  archived: 'Archived',
 }
 
 export const ROLE_LABEL_EN: Record<UserRole, string> = {

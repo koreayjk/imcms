@@ -6,18 +6,18 @@ import { ImageIcon } from '@/components/cms/icons'
 import { statusLabel, type ArticleStatus } from '@/lib/types'
 import { getT } from '@/lib/cms-t'
 import PendingButton from '@/components/cms/PendingButton'
-import { deleteArticle } from './actions'
+import { deleteArticle, setArchived } from './actions'
 import CopyLinkButton from '@/components/cms/CopyLinkButton'
 import { BulkReview, BulkCheck, type BulkItem } from '@/components/cms/BulkReview'
 import PageSizeSelect from '@/components/cms/PageSizeSelect'
 import { pageSizeFrom } from '@/lib/list-size'
 import { bylineLabel } from '@/lib/byline'
 
-const TABS: (ArticleStatus | 'all')[] = ['all', 'draft', 'in_review', 'rejected', 'published']
+const TABS: (ArticleStatus | 'all')[] = ['all', 'draft', 'in_review', 'rejected', 'published', 'archived']
 // 한 쪽에 보일 기사 수: 기본 30, 고른 값은 쿠키에 기억 (PageSizeSelect)
 const SIZE_COOKIE = 'im_articles_size'
 
-type Props = { searchParams: Promise<{ status?: string; q?: string; mine?: string; page?: string; deleted?: string }> }
+type Props = { searchParams: Promise<{ status?: string; q?: string; mine?: string; page?: string; deleted?: string; archived?: string; restored?: string }> }
 
 export default async function ArticlesPage(props: Props) {
   const searchParams = await props.searchParams
@@ -44,6 +44,7 @@ export default async function ArticlesPage(props: Props) {
       .select('id, title, status, thumbnail_url, view_count, updated_at, published_at, reject_reason, is_featured, author_id, byline, ai_notes, author:profiles!articles_author_id_fkey(full_name), category:categories(name)', q ? { count: 'exact' } : undefined)
   )
   if (status) listQuery = listQuery.eq('status', status)
+  else listQuery = listQuery.neq('status', 'archived') // 전체에는 보관 기사를 섞지 않는다 (보관 탭에서 본다)
   if (q) listQuery = listQuery.ilike('title', `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`)
 
   // 탭 숫자(전체·작성중·승인신청…)는 한 번에 센다 (speed-rls.sql 전이면 예전처럼 탭마다 센다)
@@ -59,7 +60,7 @@ export default async function ArticlesPage(props: Props) {
     const olds = await Promise.all(TABS.filter((s) => s !== 'all').map((s) => scoped(supabase.from('articles').select('id', { count: 'exact', head: true })).eq('status', s)))
     byStatus = Object.fromEntries(TABS.filter((s) => s !== 'all').map((s, i) => [s, olds[i].count ?? 0]))
   }
-  const tabCounts = TABS.map((s) => ({ count: s === 'all' ? Object.values(byStatus).reduce((a, b) => a + b, 0) : byStatus[s] ?? 0 }))
+  const tabCounts = TABS.map((s) => ({ count: s === 'all' ? Object.entries(byStatus).filter(([k]) => k !== 'archived').reduce((a, [, b]) => a + b, 0) : byStatus[s] ?? 0 }))
   const count = q ? searchCount : status ? byStatus[status] ?? 0 : tabCounts[0].count
 
   const rows = (data ?? []) as any[]
@@ -94,6 +95,13 @@ export default async function ArticlesPage(props: Props) {
 
       {searchParams.deleted && (
         <p role="status" className="mb-4 rounded-lg border border-line bg-white px-5 py-3 text-[13.5px]">{t('기사를 삭제했습니다.', 'The story was deleted.')}</p>
+      )}
+
+      {searchParams.archived && (
+        <p role="status" className="mb-4 rounded-lg border border-line bg-white px-5 py-3 text-[13.5px]">{t('기사를 보관했습니다. 홈페이지에서는 내려갔고, 보관 탭에서 다시 볼 수 있습니다.', 'The story was archived. It is off the site and can be found in the Archived tab.')}</p>
+      )}
+      {searchParams.restored && (
+        <p role="status" className="mb-4 rounded-lg border border-line bg-white px-5 py-3 text-[13.5px]">{t('보관한 기사를 꺼냈습니다. 작성중 상태입니다.', 'The story was restored as a draft.')}</p>
       )}
 
       <section className="rounded-lg border border-line bg-white">
@@ -151,9 +159,20 @@ export default async function ArticlesPage(props: Props) {
                 <time className="hidden w-[118px] shrink-0 text-right text-[12.5px] tabular-nums text-muted md:block">
                   {formatDateTime(a.status === 'published' ? a.published_at : a.updated_at, lang)}
                 </time>
-                <div className="flex w-full shrink-0 justify-end gap-4 text-[13px] md:w-[120px] md:gap-2.5 md:text-[12.5px] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
+                <div className="flex w-full shrink-0 justify-end gap-4 text-[13px] md:w-[150px] md:gap-2.5 md:text-[12.5px] md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100">
                   <CopyLinkButton articleId={a.id} label={t('링크', 'Link')} className="whitespace-nowrap text-muted hover:text-ink" />
                   <Link href={`/articles/${a.id}/edit`} className="text-muted hover:text-ink">{t('수정', 'Edit')}</Link>
+                  {(a.author_id === user.id || isEditorPlus) && (
+                    <form action={setArchived.bind(null, a.id, a.status !== 'archived')}>
+                      <PendingButton
+                        pending="…"
+                        confirm={a.status === 'archived' ? undefined : `${t(`“${a.title}” 기사를 보관할까요?\n삭제되지 않고 비공개로 남습니다.`, `Archive “${a.title}”?\nIt is kept, but hidden from the site.`)}${a.status === 'published' ? t('\n홈페이지에서는 바로 내려갑니다.', '\nIt will be taken down from the site immediately.') : ''}`}
+                        className="whitespace-nowrap text-muted hover:text-ink"
+                      >
+                        {a.status === 'archived' ? t('꺼내기', 'Restore') : t('보관', 'Archive')}
+                      </PendingButton>
+                    </form>
+                  )}
                   {(a.author_id === user.id || isEditorPlus) && (
                     <form action={deleteArticle.bind(null, a.id)}>
                       <PendingButton
