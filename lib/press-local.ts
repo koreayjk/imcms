@@ -540,6 +540,32 @@ export const BOARDS: Record<string, BoardCfg> = {
     id: /press_view\.php\?idx=(\d+)/, link: (id, o) => `${o}/community/press_view.php?idx=${id}`,
     body: /<div class="bv-contents">([\s\S]*?)<\/div>\s*<div class="board-btn">/i,
   },
+  // 서울·성남 공사·재단 (큰 기관)
+  //   서울에너지공사: '보도·해명' 게시판 (/info02/글번호), 본문은 txtWrap
+  'lg-pub-i-se': {
+    id: /\/info02\/(\d+)"/, link: (id, o) => `${o}/info02/${id}`,
+    body: /<div class="txtWrap">([\s\S]*?)<\/div>\s*<\/td>/i,
+  },
+  //   서울시설공단: 보도자료 bbsMsgDetail.do?msg_seq=글번호&bcd=report, 본문은 view_contents 칸
+  'lg-pub-sisul': {
+    id: /bbsMsgDetail\.do\?msg_seq=(\d+)&bcd=report/, link: (id, o) => `${o}/open_content/main/bbs/bbsMsgDetail.do?msg_seq=${id}&bcd=report`,
+    body: /<td colspan="4" class="view_contents">([\s\S]*?)<\/td>/i,
+  },
+  //   성남도시개발공사: 사진형 게시판 (카드 제목 TransPage('boardPhotoview.asp','VIEW','글번호')). 본문은 첨부 줄 뒤(주석 처리된 사진 행 다음)의 칸
+  'lg-pub-isdc': {
+    id: /TransPage\('boardPhotoview\.asp','VIEW','(\d+)'\)/, link: (id, o) => `${o}/board/photo/boardPhotoView.asp?HiddenState=VIEW&HiddenCode=${id}&HiddenBbsNo=3`,
+    body: /<table class="boardView01"[\s\S]*?-->\s*<tr>\s*<td colspan="4">([\s\S]*?)<\/td>/i,
+  },
+  //   서울관광재단: 글 주소가 /press/제목slug/글번호 이고, 글번호만으로는 열리지 않는다 (한글 주소는 요청할 때 자동 인코딩)
+  'lg-pub-sto': {
+    id: /href="\/press\/([^"]+\/\d+)"/, link: (id, o) => `${o}/press/${id}`,
+    body: /<div class="se-contents"[^>]*>([\s\S]*?)<\/div>\s*<div class="blt-file">/i,
+  },
+  //   서울시복지재단: 목록 제목은 fn_goView('글번호'), 상세는 같은 주소에 ?schM=view&id=글번호
+  'lg-pub-welfare-seoul': {
+    id: /fn_goView\('(\d+)'\)/, link: (id, o) => `${o}/web/contents/archive1-6.do?schM=view&id=${id}`,
+    body: /<div class="txt text">([\s\S]*?)<\/div>\s*<!-- 버튼 -->/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
