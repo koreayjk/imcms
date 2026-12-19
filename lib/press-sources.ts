@@ -241,6 +241,13 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-ansanart', name: '안산문화재단 보도자료', url: 'http://www.ansanart.com/web/contents/ansanart0506.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-nowonarts', name: '노원문화재단 보도자료', url: 'https://www.nowonarts.kr/channels/press-release/posts', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-hnart', name: '하남문화재단 보도자료', url: 'https://www.hnart.or.kr/artcenter/selectBbsNttList.do?bbsNo=15&key=225', kind: 'gov', adapter: 'board' },
+  //   인천·광역시·도 확대 (2026-12)
+  { key: 'lg-pub-ictr', name: '인천교통공사 보도자료', url: 'http://www.ictr.or.kr/main/board/report.jsp', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-insiseol', name: '인천시설공단 보도자료', url: 'http://www.insiseol.or.kr/publicity/report.jsp', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-ysfsmc', name: '인천 연수구시설안전관리공단 보도자료', url: 'http://www.ysfsmc.or.kr/notice/report.jsp', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-ghwelf', name: '인천 강화군복지재단 보도자료', url: 'http://www.ghwelf.or.kr/community/news.jsp', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-sccf', name: '사천문화재단 보도자료', url: 'http://www.sccf.or.kr/bbs/board.php?bo_table=news', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-ccon', name: '충남콘텐츠진흥원 보도자료', url: 'https://www.ccon.kr/bbs/board.php?bo_table=news', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

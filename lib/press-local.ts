@@ -205,6 +205,18 @@ const fmcsAt = (path: string): BoardCfg => ({
   link: (id, o) => `${o}${path}?action=read&action-value=${id}`,
   body: /<div class="board_content content_editor">([\s\S]*?)<\/div>\s*(?:<iframe\b|<script\b|<\/td>|<div class="(?:brdBot|btn_wrap|hisco_table)|<\/div>)/i,
 })
+// 인천 .jsp 틀(bbsMsgDetail.do): 목록 제목 링크의 msg_seq 로 상세를 연다. 본문은 detail_con 안의 con 칸 (사진 칸이 앞에 있다)
+const bbsMsgView = (path: string, bcd: string): BoardCfg => ({
+  id: new RegExp(`bbsMsgDetail\\.do\\?msg_seq=(\\d+)&bcd=${bcd}`),
+  link: (id, o) => `${o}${path}?msg_seq=${id}&bcd=${bcd}`,
+  body: /<div class="con">([\s\S]*?)<\/div>\s*<p class="(?:btnBox|openNuri)">/i,
+})
+// 그누보드: 글 주소 board.php?bo_table=게시판&wr_id=글번호
+const gnuboard = (table: string, body: RegExp): BoardCfg => ({
+  id: new RegExp(`bo_table=${table}&wr_id=(\\d+)`),
+  link: (id, o) => `${o}/bbs/board.php?bo_table=${table}&wr_id=${id}`,
+  body,
+})
 export const BOARDS: Record<string, BoardCfg> = {
   // 평택시: 상세 본문은 view_cont 칸 (맨 앞 사진 + mT10 칸의 글). 본문 첫머리의 부서·전화번호 줄은 AI가 기사로 쓸 때 걸러진다
   'lg-pyeongtaek': {
@@ -614,6 +626,15 @@ export const BOARDS: Record<string, BoardCfg> = {
     id: /selectBbsNttView\.do\?[^"]*nttNo=(\d+)/, link: (id, o) => `${o}/artcenter/selectBbsNttView.do?bbsNo=15&key=225&nttNo=${id}`,
     body: /<th scope="row">내용<\/th>\s*<td>([\s\S]*?)<\/td>\s*<\/tr>/i,
   },
+  // ── 인천·광역시·도 (2026-12 확대) ─────────────────────────────────────────────
+  //   인천 .jsp 공공기관 홈페이지 틀: 글 주소 /…/bbs/bbsMsgDetail.do?msg_seq=글번호&bcd=게시판, 본문은 detail_con 안의 con 칸
+  'lg-pub-ictr': bbsMsgView('/main/bbs/bbsMsgDetail.do', 'report'),
+  'lg-pub-insiseol': bbsMsgView('/publicity/bbs/bbsMsgDetail.do', 'pub_report'),
+  'lg-pub-ysfsmc': bbsMsgView('/bbs/bbsMsgDetail.do', 'report'),
+  'lg-pub-ghwelf': bbsMsgView('/bbs/bbsMsgDetail.do', 'news'),
+  //   그누보드 게시판(?bo_table=…&wr_id=글번호): 사천문화재단·충남콘텐츠진흥원
+  'lg-pub-sccf': gnuboard('news', /<div class="view_body">([\s\S]*?)<\/div>\s*<div class="btn_area btm_area tCenter">/i),
+  'lg-pub-ccon': gnuboard('news', /<div id="bo_v_con">([\s\S]*?)<\/div>\s*<\/section>\s*<ul class="bo_v_nb">/i),
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
