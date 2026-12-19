@@ -112,22 +112,41 @@ export async function collectSource(s: PressSource): Promise<CollectResult> {
   }
 }
 
+// 한 번에 동시에 가져오는 출처 수와 전체 제한 시간. 출처가 200곳 가까이 늘면서 전부를 한꺼번에 요청하면
+// 연결이 모자라 'fetch failed' 가 반 넘게 났다. 일정 수씩만 가져오고, 시간이 다 되면 남은 출처는 다음 번으로 미룬다
+export const FETCH_POOL = 12
+export const REFRESH_BUDGET_MS = 40_000
+
+// items 를 pool 개씩 동시에 처리한다. budgetMs 가 지나면 아직 시작하지 않은 항목은 건너뛰고 그 개수를 돌려준다
+export async function runPool<T>(items: T[], fn: (item: T) => Promise<void>, pool = FETCH_POOL, budgetMs = REFRESH_BUDGET_MS) {
+  const queue = [...items]
+  const started = Date.now()
+  const worker = async () => {
+    for (let it = queue.shift(); it !== undefined; it = queue.shift()) {
+      await fn(it)
+      if (Date.now() - started > budgetMs) return
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(pool, queue.length) }, worker))
+  return queue.length
+}
+
 // 오래된(10분) 출처만 다시 가져온다. 새 항목은 guid 기준으로 중복 없이 쌓인다
 export async function refreshPress(supabase: SupabaseClient, force = false) {
   const { data: logs } = await supabase.from('press_fetch_log').select('source_key, fetched_at')
   const last = new Map((logs ?? []).map((l) => [l.source_key as string, new Date(l.fetched_at as string).getTime()]))
+  // 가장 오래 못 받은 출처부터 (못 받은 적 없는 새 출처가 먼저)
   const due = PRESS_SOURCES.filter((s) => force || Date.now() - (last.get(s.key) ?? 0) > STALE_MS)
+    .sort((a, b) => (last.get(a.key) ?? 0) - (last.get(b.key) ?? 0))
 
-  await Promise.all(
-    due.map(async (s) => {
-      let r = await collectSource(s)
-      if (r.rows.length) {
-        const { error } = await supabase.from('press_releases').upsert(r.rows, { onConflict: 'guid', ignoreDuplicates: true })
-        if (error) r = { ...r, ok: false, message: error.message }
-      }
-      await supabase.from('press_fetch_log').upsert({ source_key: s.key, fetched_at: new Date().toISOString(), ok: r.ok, message: r.message, item_count: r.ok ? r.rows.length : 0 })
-    })
-  )
+  await runPool(due, async (s) => {
+    let r = await collectSource(s)
+    if (r.rows.length) {
+      const { error } = await supabase.from('press_releases').upsert(r.rows, { onConflict: 'guid', ignoreDuplicates: true })
+      if (error) r = { ...r, ok: false, message: error.message }
+    }
+    await supabase.from('press_fetch_log').upsert({ source_key: s.key, fetched_at: new Date().toISOString(), ok: r.ok, message: r.message, item_count: r.ok ? r.rows.length : 0 })
+  })
 }
 
 // <div …>가 시작하는 위치에서 짝이 맞는 </div> 바로 뒤 위치 (안쪽 div 개수를 센다)
