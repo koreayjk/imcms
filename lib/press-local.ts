@@ -635,6 +635,112 @@ export const BOARDS: Record<string, BoardCfg> = {
   //   그누보드 게시판(?bo_table=…&wr_id=글번호): 사천문화재단·충남콘텐츠진흥원
   'lg-pub-sccf': gnuboard('news', /<div class="view_body">([\s\S]*?)<\/div>\s*<div class="btn_area btm_area tCenter">/i),
   'lg-pub-ccon': gnuboard('news', /<div id="bo_v_con">([\s\S]*?)<\/div>\s*<\/section>\s*<ul class="bo_v_nb">/i),
+  // ── 인천·광역시·도 A등급 (자동 생성 규칙: 목록 두 줄의 글 주소 차이로 id, 본문 칸은 본문을 담은 가장 안쪽 칸) ─────────────────
+  'lg-pub-r71': { // 광주 서구시설관리공단
+    id: /\&list_no=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://seogufmc.or.kr/board.es?mid=a10201050000&bid=0013&act=view&list_no=${id}&tag=&nPage=1`,
+    body: /<article[^>]*class="board_view"[^>]*>([\s\S]*?)<\/article>\s*(?:<!--[\s\S]*?-->\s*)*<p[^>]*class="board_btns"/i,
+  },
+  'lg-pub-r390': { // 사천시시설관리공단
+    id: /\/cablecar_news\/([A-Za-z0-9_%]+)/,
+    link: (id) => `http://scfmc.or.kr/community/cablecar_news/${id}`,
+    body: /<div[^>]*class="contents"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="u_cbox"/i,
+  },
+  'lg-pub-r407': { // 창녕군시설관리공단
+    id: /\&no=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://cfmc.kr/sub.html?code=04_02&Radd=04_02&mode=view&no=${id}&page=1&search=&keyword=`,
+    body: /<td[^>]*class="bbs_content"[^>]*>([\s\S]*?)<\/td>\s*(?:<!--[\s\S]*?-->\s*)*<\/tr>\s*(?:<!--[\s\S]*?-->\s*)*<tr\b/i,
+  },
+  'lg-pub-r439': { // 한국기후변화연구원
+    id: /\?board_key=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.kric.re.kr/front/notify/news/boardView.do?board_key=${id}`,
+    body: /<div[^>]*class="context"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="btn_wrap\ text_right"/i,
+  },
+  'lg-pub-r495': { // 태백시문화재단
+    id: /\&idx=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://tbcf.or.kr/sub/sub04_02.php?boardid=news&mode=view&idx=${id}&sk=&sw=&offset=&category=`,
+    body: /<div[^>]*class="body"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="buttons"/i,
+  },
+  'lg-pub-r502': { // 홍천문화재단
+    id: /\?board_key=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://www.hccf.or.kr/Home/H40000/H40200/boardView?board_key=${id}&page=1`,
+    body: /<div[^>]*class="context"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="btn_wrap\ textAlign_right"/i,
+  },
+  'lg-pub-r675': { // 경남문화예술진흥원
+    id: /\&wr_id=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://www.gcaf.or.kr/bbs/board.php?bo_table=sub3_2&wr_id=${id}`,
+    body: /<section[^>]*id="bo_v_atc"[^>]*>([\s\S]*?)<\/section>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*id="bo_v_share"/i,
+  },
+  'lg-pub-r676': { // 경상남도관광재단
+    id: /\&bbsData=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.gnto.or.kr/sub04/sub05_01.php?code=040501&page=1&bbsData=${id}||&search=&searchstring=&gubunx=&mode=view&m2=`,
+    body: /<div[^>]*class="editor_view"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="board_view_file"/i,
+  },
+  'lg-pub-r724': { // 창원시상권활성화재단
+    id: /\/board_MOXA16\/([A-Za-z0-9_%]+)/,
+    link: (id) => `https://www.ccpa.kr/board_MOXA16/${id}`,
+    body: /<div[^>]*class="content"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="footer"/i,
+  },
+  'lg-pub-r728': { // 창원시정연구원
+    id: /\&bbsData=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.chari.re.kr/news/press.php?code=press&category=&search=all&searchstring=&page=1&mode=view&bbsData=${id}`,
+    body: /<div[^>]*class="board\-view\-content"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<nav[^>]*class="board\-view\-nav"/i,
+  },
+  'lg-pub-r792': { // 영양군영양축제관광재단
+    id: /\&wr_id=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://cnrh2520.mycafe24.com/albino/bbs/board.php?bo_table=bodo&wr_id=${id}`,
+    body: /<section[^>]*id="bo_v_atc"[^>]*>([\s\S]*?)<\/section>\s*(?:<!--[\s\S]*?-->\s*)*<section[^>]*id="bo_v_link"/i,
+  },
+  'lg-pub-r819': { // 광주광역시기후에너지진흥원
+    id: /\&list_no=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://gcea.or.kr/gallery.es?mid=a10301000000&bid=0010&tag=&b_list=10&act=view&list_no=${id}&nPage=1&keyField=&keyWord=&orderby=`,
+    body: /<div[^>]*class="contents"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/article>\s*(?:<!--[\s\S]*?-->\s*)*<p[^>]*class="board_btns"/i,
+  },
+  'lg-pub-r820': { // 광주디자인진흥원
+    id: /\&list_no=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.gdc.or.kr/board.do?S=S01&M=0301010000&b_code=0026&mod=view&list_no=${id}&nPage=1`,
+    body: /<div[^>]*class="hwp_editor_board_content"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="bo_v_file"/i,
+  },
+  'lg-pub-r893': { // 부산연구원
+    id: /\/3\/([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.bdi.re.kr/www/boardview/3/${id}`,
+    body: /<div[^>]*class="board\-view\-cont"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="pager\ d\-flex\ justify\-content\-between"/i,
+  },
+  'lg-pub-r897': { // 부산정보산업진흥원
+    id: /\?seq=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.busanit.or.kr/media/press/view?seq=${id}`,
+    body: /<div[^>]*class="view_body"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="view_foot"/i,
+  },
+  'lg-pub-r1085': { // 남도장터
+    id: /\/\?uid=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://namdomarket.or.kr/board/news/?uid=${id}&mod=document`,
+    body: /<div[^>]*class="content\-view"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="kboard\-document\-action"/i,
+  },
+  'lg-pub-r1170': { // 전주시복지재단 전주사람
+    id: /\&code=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.jjwf.or.kr/sub04/press.html?pmode=view&code=${id}&`,
+    body: /<div[^>]*class="contents"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="data_wrap\ prev"/i,
+  },
+  'lg-pub-r1193': { // 계룡시문화관광재단
+    id: /\/id\/([A-Za-z0-9_%]+)/,
+    link: (id) => `https://www.gcfct.org/press_release/view/id/${id}`,
+    body: /<div[^>]*class="board\-view\-content"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<table[^>]*class="bbs\ view"/i,
+  },
+  'lg-pub-r1220': { // 서천문화관광재단
+    id: /\/view\/([A-Za-z0-9_%]+)/,
+    link: (id) => `https://www.seocheonctf.or.kr/board/pRelease/view/${id}.do?searchword=&searchkey=&page=1`,
+    body: /<div[^>]*class="boardViewContent"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/td>\s*(?:<!--[\s\S]*?-->\s*)*<\/tr>/i,
+  },
+  'lg-pub-r1221': { // 아산시먹거리재단
+    id: /\&pds_no=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.asanfood.or.kr/develop/m_board/?tb_nm=foundation&m_mode=view&pds_no=${id}&PageNo=1`,
+    body: /<div[^>]*class="userContent"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="sub_board_view_info"/i,
+  },
+  'lg-pub-r1283': { // 청주시문화산업진흥재단
+    id: /\&no=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://cjculture.org/sub.php?code=38&mode=view&no=${id}&category=&page=1&search=&keyword=`,
+    body: /<div[^>]*id="board_read"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*id="board_bottom"/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,

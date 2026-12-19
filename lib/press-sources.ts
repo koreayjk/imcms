@@ -248,6 +248,28 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-ghwelf', name: '인천 강화군복지재단 보도자료', url: 'http://www.ghwelf.or.kr/community/news.jsp', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-sccf', name: '사천문화재단 보도자료', url: 'http://www.sccf.or.kr/bbs/board.php?bo_table=news', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-ccon', name: '충남콘텐츠진흥원 보도자료', url: 'https://www.ccon.kr/bbs/board.php?bo_table=news', kind: 'gov', adapter: 'board' },
+  //   인천·광역시·도 A등급 21곳 (규칙은 press-local.ts BOARDS 의 같은 key)
+  { key: 'lg-pub-r71', name: '광주 서구시설관리공단 보도자료', url: 'https://seogufmc.or.kr/menu.es?mid=a10201050000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r390', name: '사천시시설관리공단 보도자료', url: 'http://scfmc.or.kr/community/cablecar_news', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r407', name: '창녕군시설관리공단 보도자료', url: 'https://cfmc.kr/sub.html?code=04_02&Radd=04_02', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r439', name: '한국기후변화연구원 보도자료', url: 'http://www.kric.re.kr/front/notify/news/boardList.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r495', name: '태백시문화재단 보도자료', url: 'http://tbcf.or.kr/sub/sub04_02.php', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r502', name: '홍천문화재단 보도자료', url: 'https://www.hccf.or.kr/Home/H40000/H40200/boardList', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r675', name: '경남문화예술진흥원 보도자료', url: 'https://www.gcaf.or.kr/bbs/board.php?bo_table=sub3_2', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r676', name: '경상남도관광재단 보도자료', url: 'http://www.gnto.or.kr/sub04/sub05_01.php', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r724', name: '창원시상권활성화재단 보도자료', url: 'https://www.ccpa.kr/board_MOXA16', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r728', name: '창원시정연구원 보도자료', url: 'http://www.chari.re.kr/news/press.php', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r792', name: '영양군영양축제관광재단 보도자료', url: 'https://cnrh2520.mycafe24.com/albino/bbs/board.php?bo_table=bodo', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r819', name: '광주광역시기후에너지진흥원 보도자료', url: 'http://gcea.or.kr/menu.es?mid=a10301000000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r820', name: '광주디자인진흥원 보도자료', url: 'http://www.gdc.or.kr/contents.do?S=S01&M=0301010000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r893', name: '부산연구원 보도자료', url: 'http://www.bdi.re.kr/www/board/3', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r897', name: '부산정보산업진흥원 보도자료', url: 'http://www.busanit.or.kr/media/press/list', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1085', name: '남도장터 보도자료', url: 'https://namdomarket.or.kr/board/news', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1170', name: '전주시복지재단 전주사람 보도자료', url: 'http://www.jjwf.or.kr/sub04/press.html', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1193', name: '계룡시문화관광재단 보도자료', url: 'https://www.gcfct.org/press_release', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1220', name: '서천문화관광재단 보도자료', url: 'https://www.seocheonctf.or.kr/board/pRelease/list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1221', name: '아산시먹거리재단 보도자료', url: 'http://www.asanfood.or.kr/develop/m_board/?tb_nm=foundation', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1283', name: '청주시문화산업진흥재단 보도자료', url: 'http://cjculture.org/sub.php?code=38', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]
