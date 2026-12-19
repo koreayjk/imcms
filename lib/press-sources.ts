@@ -195,6 +195,14 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-gyeongbuk', name: '경상북도 보도자료', url: 'https://www.gb.go.kr/page/link.do?mn=10107&pageNo=10004', kind: 'gov', adapter: 'gyeongbuk' },
   { key: 'lg-gg-sigun', name: '경기도뉴스포털 · 시군 보도자료', url: 'https://gnews.gg.go.kr/briefing/brief_sigun.do', kind: 'gov', adapter: 'gnews' },
   { key: 'lg-gg-do', name: '경기도뉴스포털 · 경기도 보도자료', url: 'https://gnews.gg.go.kr/briefing/brief_gongbo.do', kind: 'gov', adapter: 'gnews' },
+  // 지자체 산하 공공기관(지방공사·공단·출자출연기관) 보도자료: 행정안전부 '지방공공기관 현황'(2025-12-31) 서울·경기 조사표(public_org_survey)에서 목록·글이 GET 으로 읽히는 곳.
+  //   규칙은 press-local.ts 의 BOARDS (lg-pub-*). 첨부(PDF·스캔 사진)만 올리는 곳은 본문이 비어 제목만 들어온다
+  { key: 'lg-pub-nowon-fmc', name: '서울 노원구시설관리공단 보도자료', url: 'http://www.nowonsc.kr/fmcs/134', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-eunpyeong-fmc', name: '서울 은평구시설관리공단 보도자료', url: 'http://www.efmc.or.kr/fmcs/60', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-yangcheon-fmc', name: '서울 양천구시설관리공단 보도자료', url: 'http://www.ycs.or.kr/fmcs/103', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-hswf', name: '화성시여성가족청소년재단 보도자료', url: 'https://www.hswf.or.kr/fmcs/480', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-hsbiz', name: '화성산업진흥원 보도자료', url: 'https://www.hsbiz.or.kr/bbs/BBSMSTR_000000000059/list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-aict', name: '차세대융합기술연구원 보도자료', url: 'https://aict.snu.ac.kr/bbs/BBSMSTR_000000000002/list.do', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

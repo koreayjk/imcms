@@ -167,7 +167,8 @@ export function parseNttDetail(page: string, base: string, label: string) {
   // 본문 칸이 div·td 가 아니라 표의 한 줄(<tr class="p-table__content">, 김포시)인 사이트도 있다
   const m = /<(div|td|tr)[^>]*class="[^"]*\b(?:contenttext|bbs_content|p-table__content|viewcontent|view_content|nttCn)\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/i.exec(page)
   if (!m) return null
-  const inner = m[2]
+  // 화면에 안 보이는 접근성 안내(예: '이미지 확대보기')는 본문이 아니다
+  const inner = m[2].replace(/<span class="skip">[\s\S]*?<\/span>/gi, '')
   const imgs = Array.from(inner.matchAll(/<img[^>]+src="([^"]+)"[^>]*>/gi), (x) => { try { return new URL(decode(x[1]), base).toString() } catch { return '' } })
     .filter((u) => /^https?:\/\//.test(u) && !/ico|btn|icon|blank|kogl|opentype|codetype/i.test(u))
   const uniq = imgs.filter((u, n) => imgs.indexOf(u) === n).map((src) => ({ src }))
@@ -177,7 +178,27 @@ export function parseNttDetail(page: string, base: string, label: string) {
 
 // ───────── 사이트마다 모양이 다른 게시판 (서울 중랑구·마포구 등) ─────────
 //   표(<tr>) 목록에서 글 주소 규칙(href)에 맞는 링크를 제목으로 읽고, 상세는 본문 칸(body)만 읽는다. 사이트별 규칙은 아래 BOARDS 에 둔다
-type BoardCfg = { id: RegExp; link: (id: string, origin: string) => string; body: RegExp; image?: RegExp }  // image: 본문 칸 밖에 있는 대표 사진의 주소(첫 번째 묶음)
+//   image: 본문 칸 밖에 있는 대표 사진의 주소(첫 번째 묶음)
+//   button: 목록의 제목이 <a href> 가 아니라 <button onclick="fn_search_detail('글번호')"> 인 게시판 (id 규칙은 그 button 태그 전체에 적용한다)
+//   title: 목록 제목 칸을 따로 지정한다 (카드·표에서 링크 안에 요약·날짜가 함께 있을 때)
+type BoardCfg = { id: RegExp; link: (id: string, origin: string) => string; body: RegExp; image?: RegExp; button?: boolean; title?: RegExp }
+
+// 시설관리공단·재단이 쓰는 'fmcs' 홈페이지 틀: 목록은 /fmcs/게시판번호, 글은 ?action=read&action-value=32자리 값 (GET 으로 열리고 값은 세션과 상관없이 같다)
+//   본문은 board_content 칸 (양천은 그 안에 한글(hwp) 칸이 한 겹 더 있다). 첨부(PDF·스캔 사진)만 있는 글은 본문이 비어 읽히지 않는다
+const fmcsBoard = (no: number, extra: Partial<BoardCfg> = {}): BoardCfg => ({
+  id: /action-value=([0-9a-f]{32})/,
+  link: (id, o) => `${o}/fmcs/${no}?action=read&action-value=${id}`,
+  body: /<div class="board_content content_editor">([\s\S]*?)<\/div>\s*(?:<iframe\b|<script\b|<\/td>|<div class="(?:brdBot|btn_wrap|hisco_table)|<\/div>)/i,
+  ...extra,
+})
+// 경기도 공공기관들이 쓰는 'BBSMSTR' 게시판: 목록 제목은 button(fn_search_detail), 글은 view.do?nttId=글번호 로 GET 해도 열린다
+const bbsmstrView = (bbs: string, title: RegExp): BoardCfg => ({
+  id: /fn_search_detail\('([A-Za-z0-9]+)'\)/,
+  link: (id, o) => `${o}/bbs/${bbs}/view.do?nttId=${id}`,
+  body: /<div class="board-view__contents-inner">([\s\S]*?)(?=<div class="board-view__file">)/i,
+  button: true,
+  title,
+})
 export const BOARDS: Record<string, BoardCfg> = {
   // 평택시: 상세 본문은 view_cont 칸 (맨 앞 사진 + mT10 칸의 글). 본문 첫머리의 부서·전화번호 줄은 AI가 기사로 쓸 때 걸러진다
   'lg-pyeongtaek': {
@@ -419,6 +440,17 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id, o) => `${o}/site/main/board/press/${id}`,
     body: /<div[^>]*class="[^"]*bbs_view_body[^"]*"[^>]*>([\s\S]*?)<\/div>/i,
   },
+  // ───── 지자체 산하 공공기관 (조사표 public_org_survey, 2026-12) ─────
+  // 서울 노원구·은평구·양천구시설관리공단과 화성시여성가족청소년재단: fmcs 틀 (보도자료 게시판 번호만 다르다)
+  //   (중구시설관리공단 fmcs/401 은 글이 PDF 첨부뿐이라 본문이 없어 뺐다)
+  'lg-pub-nowon-fmc': fmcsBoard(134),
+  'lg-pub-eunpyeong-fmc': fmcsBoard(60),
+  'lg-pub-yangcheon-fmc': fmcsBoard(103),
+  // 화성시여성가족청소년재단: 목록이 사진 카드(제목은 top_txt 칸)
+  'lg-pub-hswf': fmcsBoard(480, { title: /<div class="top_txt">\s*<span>([\s\S]*?)<\/span>/i }),
+  // 화성산업진흥원(표, 제목 strong.board__subject-text)·차세대융합기술연구원(카드, 제목 strong.bbs__title)
+  'lg-pub-hsbiz': bbsmstrView('BBSMSTR_000000000059', /<strong class="board__subject-text">([\s\S]*?)<\/strong>/i),
+  'lg-pub-aict': bbsmstrView('BBSMSTR_000000000002', /<strong class="bbs__title">([\s\S]*?)<\/strong>/i),
 }
 
 // 서울특별시 (목록 표, 글 열기는 fnTbbsView(글번호) → ?bbsNo=158&nttNo=글번호). 본문은 한글(HWP) 문서 보기 틀이라 HTML에는 첫머리 요약(제목+핵심 줄)만 있다
@@ -493,7 +525,9 @@ export function parseGyeongbukList(page: string, key: string, label: string, lis
   return rows
 }
 
-function boardTitle(anchor: string, inner: string): string {
+function boardTitle(anchor: string, inner: string, cfg?: BoardCfg): string {
+  const own = cfg?.title?.exec(inner)?.[1]
+  if (own) return text(own).replace(/\s*새 글$/, '').trim()
   // 카드 목록: 링크 안에 제목(.subject)과 요약이 함께 있으면 제목만
   const subj = /<(strong|span|p|em|b)[^>]*class="[^"]*\bsubject\b[^"]*"[^>]*>([\s\S]*?)<\/\1>/i.exec(inner)
   const t1 = subj ? null : /<strong[^>]*class="[^"]*\bt1\b[^"]*"[^>]*>([\s\S]*?)<\/strong>/i.exec(inner)
@@ -507,6 +541,12 @@ function boardTitle(anchor: string, inner: string): string {
   return t.replace(/\s*첨부파일$/, '').replace(/\s+N$/, '')
 }
 
+// 목록에서 제목이 들어 있는 요소: 기본은 <a href>, button 형 게시판(cfg.button)은 <button onclick=…>
+function titleEls(html: string, cfg: BoardCfg): { full: string; inner: string; index: number }[] {
+  const re = cfg.button ? /<button\b[^>]*>([\s\S]*?)<\/button>/gi : /<a[^>]+href="[^"]+"[^>]*>([\s\S]*?)<\/a>/gi
+  return Array.from(html.matchAll(re), (m) => ({ full: m[0], inner: m[1], index: m.index ?? 0 }))
+}
+
 export function parseBoardList(page: string, key: string, label: string, listUrl: string): PressRow[] {
   const cfg = BOARDS[key]
   if (!cfg) return []
@@ -514,11 +554,10 @@ export function parseBoardList(page: string, key: string, label: string, listUrl
   const rows: PressRow[] = []
   for (const tr of page.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const b = tr[1]
-    const a = /<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi
     let hit: { id: string; title: string } | null = null
-    for (const m of b.matchAll(a)) {
-      const id = cfg.id.exec(decode(m[0]))?.[1]
-      const t = boardTitle(m[0], m[2])
+    for (const m of titleEls(b, cfg)) {
+      const id = cfg.id.exec(decode(m.full))?.[1]
+      const t = boardTitle(m.full, m.inner, cfg)
       if (id && t && !/^\d+$/.test(t)) { hit = { id, title: t }; break }
     }
     if (!hit) continue
@@ -528,16 +567,16 @@ export function parseBoardList(page: string, key: string, label: string, listUrl
   if (rows.length) return rows
   // 표가 아니라 <li>·카드 목록인 사이트: 글 주소 규칙에 맞는 링크를 모두 찾고, 날짜는 그 링크 뒤쪽에서 읽는다
   const found = new Map<string, { title: string; date: string | null }>()
-  const anchors = Array.from(page.matchAll(/<a[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi))
+  const anchors = titleEls(page, cfg)
   anchors.forEach((m, i) => {
-    const id = cfg.id.exec(decode(m[0]))?.[1]
-    const t = boardTitle(m[0], m[2])
+    const id = cfg.id.exec(decode(m.full))?.[1]
+    const t = boardTitle(m.full, m.inner, cfg)
     if (!id || !t || /^\d+$/.test(t) || t.length < 4) return
-    const end = (m.index ?? 0) + m[0].length
-    const next = anchors.slice(i + 1).find((x) => cfg.id.test(decode(x[0])) && text(x[2]).length >= 4)
+    const end = m.index + m.full.length
+    const next = anchors.slice(i + 1).find((x) => cfg.id.test(decode(x.full)) && text(x.inner).length >= 4)
     const tail = page.slice(end, Math.min(next?.index ?? end + 3000, end + 3000))
     // 날짜가 링크 안(카드의 작성일 칸)에 있는 사이트도 있어, 링크 안 → 링크 뒤 순서로 찾는다
-    const date = kstDate(/(\d{4}[-./]\d{2}[-./]\d{2})/.exec(text(m[0]) + ' ' + text(tail))?.[1] ?? '')
+    const date = kstDate(/(\d{4}[-./]\d{2}[-./]\d{2})/.exec(text(m.full) + ' ' + text(tail))?.[1] ?? '')
     const prev = found.get(id)
     if (!prev || t.length > prev.title.length) found.set(id, { title: t, date: date ?? prev?.date ?? null })
   })
