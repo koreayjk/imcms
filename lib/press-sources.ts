@@ -230,6 +230,16 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-isdc', name: '성남도시개발공사 보도자료', url: 'http://www.isdc.co.kr/board/photo/boardPhotoList.asp?HiddenBbsNo=3', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-sto', name: '서울관광재단 보도자료', url: 'http://www.sto.or.kr/press', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-welfare-seoul', name: '서울시복지재단 보도자료', url: 'https://www.welfare.seoul.kr/web/contents/archive1-6.do', kind: 'gov', adapter: 'board' },
+  //   나머지 A등급 중 GET 으로 글이 열리고 본문이 읽힌 곳
+  { key: 'lg-pub-jongno-fmc', name: '서울 종로구시설관리공단 보도자료', url: 'https://www.ijongno.co.kr/www/139', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-hcf', name: '화성시문화관광재단 보도자료', url: 'https://www.hcf.or.kr/hcf/62', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-uuc', name: '의왕도시공사 보도자료', url: 'https://www.uuc.or.kr/base/board/list?boardManagementNo=8&menuLevel=3&menuNo=140', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-nsart', name: '광주시문화재단 보도자료', url: 'https://www.nsart.or.kr/board/news.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-kocef', name: '한국도자재단 보도자료', url: 'http://www.kocef.org/html/?menuid=kcf070301', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-sida', name: '시흥산업진흥원 보도자료', url: 'http://www.sida.kr/notification/press.html', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-snip', name: '성남산업진흥원 보도자료', url: 'https://www.snip.or.kr/SNIP/contents/Participation11.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-ansanart', name: '안산문화재단 보도자료', url: 'http://www.ansanart.com/web/contents/ansanart0506.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-nowonarts', name: '노원문화재단 보도자료', url: 'https://www.nowonarts.kr/channels/press-release/posts', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

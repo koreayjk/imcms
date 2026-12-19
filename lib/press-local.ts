@@ -15,8 +15,8 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 // '2026-11-03' / '2026.11.03' → 한국 시간 정오(날짜만 있는 글은 시각을 정오로 둔다)
 function kstDate(s: string): string | null {
-  const m = /(\d{4})[-./](\d{2})[-./](\d{2})/.exec(s)
-  return m ? new Date(`${m[1]}-${m[2]}-${m[3]}T12:00:00+09:00`).toISOString() : null
+  const m = /(\d{4})\s*[-./]\s*(\d{1,2})\s*[-./]\s*(\d{1,2})/.exec(s)
+  return m ? new Date(`${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}T12:00:00+09:00`).toISOString() : null
 }
 
 // 본문 HTML → 문단 (<p>·줄바꿈 단위). 글꼴·색 같은 꾸밈은 모두 버린다
@@ -198,6 +198,12 @@ const bbsmstrView = (bbs: string, title: RegExp): BoardCfg => ({
   body: /<div class="board-view__contents-inner">([\s\S]*?)(?=<div class="board-view__file">)/i,
   button: true,
   title,
+})
+// 종로구시설관리공단·화성시문화관광재단: fmcs 와 같은 글 주소 규칙(?action=read&action-value=…)에 게시판 경로만 다르다
+const fmcsAt = (path: string): BoardCfg => ({
+  id: /action-value=([0-9a-f]{32})/,
+  link: (id, o) => `${o}${path}?action=read&action-value=${id}`,
+  body: /<div class="board_content content_editor">([\s\S]*?)<\/div>\s*(?:<iframe\b|<script\b|<\/td>|<div class="(?:brdBot|btn_wrap|hisco_table)|<\/div>)/i,
 })
 export const BOARDS: Record<string, BoardCfg> = {
   // 평택시: 상세 본문은 view_cont 칸 (맨 앞 사진 + mT10 칸의 글). 본문 첫머리의 부서·전화번호 줄은 AI가 기사로 쓸 때 걸러진다
@@ -566,6 +572,43 @@ export const BOARDS: Record<string, BoardCfg> = {
     id: /fn_goView\('(\d+)'\)/, link: (id, o) => `${o}/web/contents/archive1-6.do?schM=view&id=${id}`,
     body: /<div class="txt text">([\s\S]*?)<\/div>\s*<!-- 버튼 -->/i,
   },
+  // 나머지 A등급 (경기·서울 시설공단·문화재단·진흥원 등). 모두 GET 으로 글이 열린다
+  //   종로구시설관리공단·화성시문화관광재단: fmcs 계열 (글 주소가 ?action=read&action-value=32자리), 경로만 다르다
+  'lg-pub-jongno-fmc': fmcsAt('/www/139'),
+  'lg-pub-hcf': fmcsAt('/hcf/62'),
+  //   의왕도시공사: base/board/read?boardManagementNo=8&boardNo=글번호, 본문은 editor_view__cont
+  'lg-pub-uuc': {
+    id: /board\/read\?boardManagementNo=8&boardNo=(\d+)/, link: (id, o) => `${o}/base/board/read?boardManagementNo=8&boardNo=${id}&menuLevel=3&menuNo=140`,
+    body: /<div class="editor_view__cont">([\s\S]*?)<\/div>\s*<\/div>\s*<!-- \/\/ board_view_con -->/i,
+    title: /<h3 class="tit">(?:\s*<!--[\s\S]*?-->)?(?:\s*<span class="hidden_word">[^<]*<\/span>)?(?:\s*<em[^>]*>[^<]*<\/em>)?([\s\S]*?)<\/h3>/i,
+  },
+  'lg-pub-nsart': {
+    id: /bpoId=(\d+)/, link: (id, o) => `${o}/board/news.do?act=read&bpoId=${id}&bcaId=0&pageIndex=1`,
+    body: /<div class="viewContent">([\s\S]*?)<\/div>\s*<div class="viewCtrl">/i,
+  },
+  //   한국도자재단: 글 번호가 base64 값 (b_idx=…&cate=mbb_news_expo)
+  'lg-pub-kocef': {
+    id: /b_idx=([A-Za-z0-9=]+)&cate=mbb_news_expo/, link: (id, o) => `${o}/html/photo_view.html?b_idx=${id}&cate=mbb_news_expo`,
+    body: /<td colspan="2" class="bo_v_con">([\s\S]*?)<\/td>\s*<\/tr>\s*<tr class="prev_next">/i,
+    title: /<img[^>]+alt="([^"]+)"/i,
+  },
+  'lg-pub-sida': {
+    id: /pressView\.html\?uid=(\d+)/, link: (id, o) => `${o}/notification/pressView.html?uid=${id}`,
+    body: /<div class="view_cont mt30">([\s\S]*?)<\/div>\s*<!--이전글 다음글-->/i,
+  },
+  //   성남산업진흥원·안산문화재단: 목록 제목은 fn_goView('글번호'), 상세는 같은 주소에 ?schM=view&id=글번호
+  'lg-pub-snip': {
+    id: /fn_goView\('(\d+)'\)/, link: (id, o) => `${o}/SNIP/contents/Participation11.do?schM=view&id=${id}`,
+    body: /<div class="view-content">([\s\S]*?)<\/div>\s*<!--\/\/ view-content-->/i,
+  },
+  'lg-pub-ansanart': {
+    id: /fn_goView\('(\d+)'\)/, link: (id, o) => `${o}/web/contents/ansanart0506.do?schM=view&id=${id}`,
+    body: /<div class="editor_box">([\s\S]*?)<\/div>\s*<div class="detail_file">/i,
+  },
+  'lg-pub-nowonarts': {
+    id: /press-release\/posts\/(\d+)"/, link: (id, o) => `${o}/channels/press-release/posts/${id}`,
+    body: /<div class="cell_box cont_width_875">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<div class="pagination_view">/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
@@ -683,7 +726,7 @@ export function parseBoardList(page: string, key: string, label: string, listUrl
     // PC용·모바일용 행이 따로 있는 목록은 같은 글이 두 번 나오므로 먼저 나온 행만 쓴다
     if (!hit || seen.has(hit.id)) continue
     seen.add(hit.id)
-    const date = kstDate(/(\d{4}[-./]\d{2}[-./]\d{2})/.exec(text(b))?.[1] ?? '')
+    const date = kstDate(/(\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2})/.exec(text(b))?.[1] ?? '')
     rows.push({ source_key: key, source_name: label, guid: `${key}:${hit.id}`, title: hit.title, link: cfg.link(hit.id, origin), summary: null, body_html: null, published_at: date })
   }
   if (rows.length) return rows
@@ -698,7 +741,7 @@ export function parseBoardList(page: string, key: string, label: string, listUrl
     const next = anchors.slice(i + 1).find((x) => cfg.id.test(decode(x.full)) && text(x.inner).length >= 4)
     const tail = page.slice(end, Math.min(next?.index ?? end + 3000, end + 3000))
     // 날짜가 링크 안(카드의 작성일 칸)에 있는 사이트도 있어, 링크 안 → 링크 뒤 순서로 찾는다
-    const date = kstDate(/(\d{4}[-./]\d{2}[-./]\d{2})/.exec(text(m.full) + ' ' + text(tail))?.[1] ?? '')
+    const date = kstDate(/(\d{4}\s*[-./]\s*\d{1,2}\s*[-./]\s*\d{1,2})/.exec(text(m.full) + ' ' + text(tail))?.[1] ?? '')
     const prev = found.get(id)
     if (!prev || t.length > prev.title.length) found.set(id, { title: t, date: date ?? prev?.date ?? null })
   })
