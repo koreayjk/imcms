@@ -741,6 +741,21 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id) => `http://cjculture.org/sub.php?code=38&mode=view&no=${id}&category=&page=1&search=&keyword=`,
     body: /<div[^>]*id="board_read"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*id="board_bottom"/i,
   },
+  'lg-pub-r253': { // 단양관광공사
+    id: /\-value=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.dytc.or.kr/main/208?action=read&action-value=${id}`,
+    body: /<div[^>]*class="board_content\ content_editor"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="read_file"/i,
+  },
+  'lg-pub-r1162': { // 에코융합섬유연구원
+    id: /\&wr_id=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://www.kictex.re.kr/bbs/board.php?bo_table=newsroom&wr_id=${id}&sst=wr_datetime&sod=desc`,
+    body: /<div[^>]*id="bo_v_con"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<ul[^>]*class="btn_write"/i,
+  },
+  'lg-pub-r93': { // 세종특별자치시시설관리공단
+    id: /\?nttId=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.sjfmc.or.kr/kor/sub02_05/cop/bbs/BBSMSTR_000000000016/selectBoardArticle.do?nttId=${id}&kind=&mno=sitemap_02&pageIndex=1&searchCnd=&searchWrd=`,
+    body: /<td[^>]*class="tbl_cnts\ cell_left"[^>]*>([\s\S]*?)<\/td>\s*(?:<!--[\s\S]*?-->\s*)*<\/tr>\s*(?:<!--[\s\S]*?-->\s*)*<tr[^>]*class="board_images"/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,

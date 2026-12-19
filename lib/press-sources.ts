@@ -270,6 +270,9 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r1220', name: '서천문화관광재단 보도자료', url: 'https://www.seocheonctf.or.kr/board/pRelease/list.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1221', name: '아산시먹거리재단 보도자료', url: 'http://www.asanfood.or.kr/develop/m_board/?tb_nm=foundation', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1283', name: '청주시문화산업진흥재단 보도자료', url: 'http://cjculture.org/sub.php?code=38', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r253', name: '단양관광공사 보도자료', url: 'http://www.dytc.or.kr/main/208', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1162', name: '에코융합섬유연구원 보도자료', url: 'http://www.kictex.re.kr/bbs/board.php?bo_table=newsroom', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r93', name: '세종특별자치시시설관리공단 보도자료', url: 'http://www.sjfmc.or.kr/kor/sub02_05/cop/bbs/BBSMSTR_000000000016/selectBoardList.do', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]
