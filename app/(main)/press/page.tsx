@@ -29,7 +29,7 @@ const RECENT_DAYS = 7   // 기본 목록은 최근 7일 것만 (지난 자료는
 const TIER_LEGACY_LIMIT = 3
 type PressRow = { id: string; source_key: string; source_name: string; title: string; summary: string | null; link: string; published_at: string | null; image_url?: string | null; mail_section?: string | null; tier?: number; kw?: string; kws?: string[] }
 
-type Props = { searchParams: Promise<{ tab?: string; src?: string; q?: string; page?: string; msg?: string; s?: string | string[]; sec?: string; rg?: string; kw?: string; old?: string; hid?: string }> }
+type Props = { searchParams: Promise<{ tab?: string; src?: string; q?: string; page?: string; msg?: string; s?: string | string[]; sec?: string; rg?: string; kw?: string; old?: string; hid?: string; mp?: string }> }
 
 function kstMidnightIso() {
   const kst = new Date(Date.now() + 9 * 3600e3)
@@ -228,7 +228,22 @@ export default async function PressPage(props: Props) {
 
   const allRowsAll = [...((pinned ?? []) as PressRow[]), ...((rowsRaw ?? []) as PressRow[])]
   // 맞춤 자료에서는 가린 자료를 뺀다 (가린 자료 보기에서는 가린 것만 나온다)
-  const allRowsFull = tiered && !showHidden ? allRowsAll.filter((r) => !hiddenSet.has(r.id)) : allRowsAll
+  const allRowsVisible = tiered && !showHidden ? allRowsAll.filter((r) => !hiddenSet.has(r.id)) : allRowsAll
+  // 메일 자료 중 사진(첨부·본문·대표 이미지)이 없는 것은 기본 목록에서 뺀다. 자동 수집 자료의 "사진 있음" 기준과 맞춘다 (?mp=1 로 같이 볼 수 있다)
+  const showNoPhotoMail = searchParams.mp === '1' || showHidden
+  const mailCand = allRowsVisible.filter((r) => r.source_key === 'email' && !r.image_url).map((r) => r.id)
+  const mailHasPhoto = new Set<string>()
+  for (let i = 0; i < mailCand.length; i += 100) {
+    const { data: att } = await supabase.from('press_attachments').select('press_release_id').in('press_release_id', mailCand.slice(i, i + 100)).like('content_type', 'image/%')
+    for (const a of (att ?? []) as { press_release_id: string }[]) mailHasPhoto.add(a.press_release_id)
+  }
+  const mailLeft = mailCand.filter((id) => !mailHasPhoto.has(id))
+  for (let i = 0; i < mailLeft.length; i += 40) {
+    const { data: bs } = await supabase.from('press_releases').select('id, body_html').in('id', mailLeft.slice(i, i + 40))
+    for (const b of (bs ?? []) as { id: string; body_html: string | null }[]) if (/<img\b/i.test(b.body_html ?? '')) mailHasPhoto.add(b.id)
+  }
+  const noPhotoMailIds = new Set(mailCand.filter((id) => !mailHasPhoto.has(id)))
+  const allRowsFull = showNoPhotoMail ? allRowsVisible : allRowsVisible.filter((r) => !noPhotoMailIds.has(r.id))
   // 맞춤 자료 탭의 제목 검색: 이미 모은 자료 안에서 거른다
   const allRows = tiered && q ? allRowsFull.filter((r) => r.title.toLowerCase().includes(q.toLowerCase())) : allRowsFull
   // 맞춤 자료의 지역별 보기: 담은 출처가 어느 광역(특별시·광역시·도)인지, 해외 뉴스인지, 그 밖인지로 나눠 보여 준다
@@ -279,7 +294,7 @@ export default async function PressPage(props: Props) {
 
   const href = (p: Record<string, string | undefined>) => {
     const sp = new URLSearchParams()
-    Object.entries({ tab: tab === 'all' ? 'all' : undefined, q, old: showOld ? '1' : undefined, ...p }).forEach(([k, v]) => v && sp.set(k, v))
+    Object.entries({ tab: tab === 'all' ? 'all' : undefined, q, old: showOld ? '1' : undefined, mp: searchParams.mp === '1' ? '1' : undefined, ...p }).forEach(([k, v]) => v && sp.set(k, v))
     if (tab === 'all') selected.forEach((k) => sp.append('s', k))
     const s = sp.toString()
     return `/press${s ? `?${s}` : ''}`
@@ -347,6 +362,13 @@ export default async function PressPage(props: Props) {
               <>
                 <span>{showOld ? t('지난 자료까지 모두', 'Including older releases') : t(`최근 ${RECENT_DAYS}일`, `Last ${RECENT_DAYS} days`)}{hiddenUsed ? t(` · 기사로 쓴 ${hiddenUsed}건 숨김`, ` · ${hiddenUsed} already used are hidden`) : ''}</span>
                 <Link href={href({ old: showOld ? undefined : '1', page: undefined })} className="font-semibold text-ink underline">{showOld ? t(`최근 ${RECENT_DAYS}일만 보기`, `Last ${RECENT_DAYS} days only`) : t('지난 자료까지 보기', 'Show older')}</Link>
+                {noPhotoMailIds.size > 0 && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span>{showNoPhotoMail ? t(`사진 없는 메일 ${noPhotoMailIds.size}건도 보는 중`, `Including ${noPhotoMailIds.size} emails without photos`) : t(`사진 없는 메일 ${noPhotoMailIds.size}건 제외`, `${noPhotoMailIds.size} emails without photos hidden`)}</span>
+                    <Link href={href({ mp: showNoPhotoMail ? undefined : '1', page: undefined })} className="font-semibold text-ink underline">{showNoPhotoMail ? t('다시 제외하기', 'Hide them') : t('보기', 'Show')}</Link>
+                  </>
+                )}
                 {tab === 'rec' && canPick && hiddenIds.length > 0 && (
                   <>
                     <span aria-hidden>·</span>
