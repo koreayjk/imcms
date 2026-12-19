@@ -219,6 +219,11 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-syf', name: '수원시청소년청년재단 보도자료', url: 'http://www.syf.or.kr/web/board.do?menuIdx=300', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-gfac', name: '강남문화재단 보도자료', url: 'https://www.gangnam.go.kr/office/gfac/board/gfac_media/list.do?mid=gfac_data01', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-si', name: '서울연구원 보도자료', url: 'http://www.si.re.kr/bbs/list.do?key=2024100192', kind: 'gov', adapter: 'board' },
+  //   PHP·워드프레스 등 틀이 제각각인 곳 (규칙은 BOARDS 의 같은 key)
+  { key: 'lg-pub-ggwf', name: '경기복지재단 보도자료', url: 'https://ggwf.gg.go.kr/archives/category/gfnews/gfmedia01', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-amrf', name: '안산시상권활성화재단 보도자료', url: 'https://amrf.or.kr/%ec%9e%ac%eb%8b%a8%ec%86%8c%ec%8b%9d/%eb%b3%b4%eb%8f%84%ec%9e%90%eb%a3%8c/', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gfac-gwanak', name: '관악문화재단 보도자료', url: 'https://www.gfac.or.kr/site/main/archive/post/category/보도자료', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-naruart', name: '광진문화재단 보도자료', url: 'http://www.naruart.or.kr/community/press_list.php', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

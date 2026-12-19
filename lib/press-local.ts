@@ -518,6 +518,28 @@ export const BOARDS: Record<string, BoardCfg> = {
     body: /<div class="post-content">([\s\S]*?)<\/div>\s*<!-- 첨부파일 -->/i,
   },
   //   서울연구원: 목록은 goView('글번호')(폼이지만 method=get), 상세 bbs/view.do?key=…&pstSn=글번호. 본문 앞의 첨부 목록(down-btn)은 건너뛴다. 본문이 짧은 요약뿐인 글이 많다
+  // PHP·워드프레스·기타 틀 (사이트마다 본문 칸이 달라 한 곳씩 규칙을 둔다)
+  //   경기복지재단(워드프레스): 글은 /archives/글번호, 본문은 board-detail-content
+  'lg-pub-ggwf': {
+    id: /\/archives\/(\d+)/, link: (id, o) => `${o}/archives/${id}`,
+    body: /<div class="board-detail-content">([\s\S]*?)<\/div>\s*<div class="board-detail-prevnext">/i,
+  },
+  //   안산시상권활성화재단(kboard 플러그인): 글은 ?uid=글번호&mod=document, 목록 제목 앞의 빈 분류 '[]' 는 뺀다
+  'lg-pub-amrf': {
+    id: /uid=(\d+)&mod=document/, link: (id, o) => `${o}/%ec%9e%ac%eb%8b%a8%ec%86%8c%ec%8b%9d/%eb%b3%b4%eb%8f%84%ec%9e%90%eb%a3%8c/?uid=${id}&mod=document`,
+    body: /<div class="kboard-content"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<div class="kboard-attach">/i,
+    title: /<div class="cm-board-cut-strings">\s*(?:<span class="cat">[^<]*<\/span>)?([\s\S]*?)<span class="kboard-comments-count"/i,
+  },
+  //   관악문화재단: 글 주소가 번호 대신 제목 slug 이다 (한글 주소는 요청할 때 자동으로 인코딩된다). 본문 앞에 빈 div 가 수십 겹 있다
+  'lg-pub-gfac-gwanak': {
+    id: /\/archive\/post\/([^?"\s]+)\?cp=/, link: (id, o) => `${o}/site/main/archive/post/${id}`,
+    body: /<div class="panel-body">(?:\s*<div>)+([\s\S]*?)<\/div>\s*<div>\s*<a href="[^"]*">목록보기<\/a>/i,
+  },
+  //   광진문화재단: 목록은 카드(li), 글은 press_view.php?idx=글번호, 본문은 bv-contents (한글 편집기 안내 칸이 섞여 있다)
+  'lg-pub-naruart': {
+    id: /press_view\.php\?idx=(\d+)/, link: (id, o) => `${o}/community/press_view.php?idx=${id}`,
+    body: /<div class="bv-contents">([\s\S]*?)<\/div>\s*<div class="board-btn">/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
@@ -623,6 +645,7 @@ export function parseBoardList(page: string, key: string, label: string, listUrl
   if (!cfg) return []
   const origin = new URL(listUrl).origin
   const rows: PressRow[] = []
+  const seen = new Set<string>()
   for (const tr of page.matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/gi)) {
     const b = tr[1]
     let hit: { id: string; title: string } | null = null
@@ -631,7 +654,9 @@ export function parseBoardList(page: string, key: string, label: string, listUrl
       const t = boardTitle(m.full, m.inner, cfg)
       if (id && t && !/^\d+$/.test(t)) { hit = { id, title: t }; break }
     }
-    if (!hit) continue
+    // PC용·모바일용 행이 따로 있는 목록은 같은 글이 두 번 나오므로 먼저 나온 행만 쓴다
+    if (!hit || seen.has(hit.id)) continue
+    seen.add(hit.id)
     const date = kstDate(/(\d{4}[-./]\d{2}[-./]\d{2})/.exec(text(b))?.[1] ?? '')
     rows.push({ source_key: key, source_name: label, guid: `${key}:${hit.id}`, title: hit.title, link: cfg.link(hit.id, origin), summary: null, body_html: null, published_at: date })
   }
