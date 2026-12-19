@@ -203,6 +203,22 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-hswf', name: '화성시여성가족청소년재단 보도자료', url: 'https://www.hswf.or.kr/fmcs/480', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-hsbiz', name: '화성산업진흥원 보도자료', url: 'https://www.hsbiz.or.kr/bbs/BBSMSTR_000000000059/list.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-aict', name: '차세대융합기술연구원 보도자료', url: 'https://aict.snu.ac.kr/bbs/BBSMSTR_000000000002/list.do', kind: 'gov', adapter: 'board' },
+  //   같은 .do 게시판 계열 15곳 (목록·본문 규칙은 press-local.ts BOARDS 의 같은 key)
+  { key: 'lg-pub-seoulmetro', name: '서울교통공사 보도자료', url: 'http://www.seoulmetro.co.kr/kr/board.do?menuIdx=547', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-happysd', name: '서울 성동구도시관리공단 보도자료', url: 'http://www.happysd.or.kr/brd/m_14/list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gncity', name: '서울 강남구도시관리공단 보도자료', url: 'http://www.gncity.or.kr/gncity/bbs/BMSR00054/list.do?menuNo=200209', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gtrans', name: '경기교통공사 보도자료', url: 'http://www.gtrans.or.kr/web/lay1/bbs/S1T399C504/A/16/list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-ansanuc', name: '안산도시공사 보도자료', url: 'http://www.ansanuc.net/homenew/12007/20316/bbsList.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-hu', name: '화성도시공사 보도자료', url: 'http://www.hu.or.kr/user/bbs/BD_selectBbsList.do?q_bbsCode=1006', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-ddcsiseol', name: '동두천시시설관리공단 보도자료', url: 'https://www.ddcsiseol.or.kr/main/board/13/board_list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gsic', name: '경기도사회적경제원 보도자료', url: 'http://www.gsic.or.kr/home/kor/M209147177/board.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gjf', name: '경기도일자리재단 보도자료', url: 'https://www.gjf.or.kr/main/pst/list.do?pst_id=news_data', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gcf', name: '김포문화재단 보도자료', url: 'http://www.gcf.or.kr/main/pst/list.do?pst_id=news', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gfgf', name: '경기도미래세대재단 보도자료', url: 'https://www.gfgf.kr/web/lay1/bbs/S1T40C45/A/30/list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gcon', name: '경기콘텐츠진흥원 보도자료', url: 'https://www.gcon.or.kr/gcon/bbs/B0000006/list.do?menuNo=200066', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-syf', name: '수원시청소년청년재단 보도자료', url: 'http://www.syf.or.kr/web/board.do?menuIdx=300', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-gfac', name: '강남문화재단 보도자료', url: 'https://www.gangnam.go.kr/office/gfac/board/gfac_media/list.do?mid=gfac_data01', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-si', name: '서울연구원 보도자료', url: 'http://www.si.re.kr/bbs/list.do?key=2024100192', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

@@ -8,7 +8,7 @@ export type LocalKind = 'ansan' | 'gnews' | 'pyeongtaek' | 'ntt' | 'board' | 'in
 const decode = (s: string) =>
   s.replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
-    .replace(/&hellip;/g, '…').replace(/&lsquo;|&rsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&middot;/g, '·')
+    .replace(/&hellip;/g, '…').replace(/&lsquo;|&rsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&middot;/g, '·').replace(/&ndash;/g, '–').replace(/&mdash;/g, '—')
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
 const text = (html: string) => decode(html.replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim()
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -451,6 +451,77 @@ export const BOARDS: Record<string, BoardCfg> = {
   // 화성산업진흥원(표, 제목 strong.board__subject-text)·차세대융합기술연구원(카드, 제목 strong.bbs__title)
   'lg-pub-hsbiz': bbsmstrView('BBSMSTR_000000000059', /<strong class="board__subject-text">([\s\S]*?)<\/strong>/i),
   'lg-pub-aict': bbsmstrView('BBSMSTR_000000000002', /<strong class="bbs__title">([\s\S]*?)<\/strong>/i),
+  // 같은 .do 게시판 계열 (서울·경기 공사·공단·재단). 모두 GET 으로 상세가 열리고, 본문 칸 이름만 사이트마다 다르다. 사진·첨부만 올리는 글은 본문이 비어 제목만 들어온다
+  //   서울교통공사: 상세는 board.do?menuIdx=547&bbsIdx=글번호, 본문은 textarea-area
+  'lg-pub-seoulmetro': {
+    id: /bbsIdx=(\d+)/, link: (id, o) => `${o}/kr/board.do?menuIdx=547&bbsIdx=${id}`,
+    body: /<div class="textarea-area"[^>]*>([\s\S]*?)<\/div>\s*<div class="survey">/i,
+  },
+  'lg-pub-happysd': {
+    id: /view\.do\?seq=(\d+)/, link: (id, o) => `${o}/brd/m_14/view.do?seq=${id}`,
+    body: /<div class="list_cont cont">([\s\S]*?)<\/div>\s*<\/li>\s*<\/ul>\s*<div class="btn_wrap">/i,
+  },
+  //   강남구도시관리공단: 목록은 카드(javascript:view('글번호')), 상세는 view.do?boardId=글번호. 본문 맨 앞 'MP3 안내' 문장은 뺀다
+  'lg-pub-gncity': {
+    id: /javascript:view\('(\d+)'\)/, link: (id, o) => `${o}/gncity/bbs/BMSR00054/view.do?boardId=${id}&menuNo=200209`,
+    body: /<div class="board-view__item">\s*(?:<p class="mb30">[\s\S]*?<\/p>)?([\s\S]*?)<\/div>\s*<div class="d-flex justify-content-center mt30">/i,
+    title: /<div class="info">\s*<p>([\s\S]*?)<\/p>/i,
+  },
+  'lg-pub-gtrans': {
+    id: /view\.do\?article_seq=(\d+)/, link: (id, o) => `${o}/web/lay1/bbs/S1T399C504/A/16/view.do?article_seq=${id}`,
+    body: /<div class="board__content">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="btn-wrap/i,
+  },
+  //   안산도시공사: 목록은 fnDetail('글번호') (폼 전송이지만 bbsDetail.do?bbsIdx= 로 GET 해도 열린다). 본문은 한글(hwp) 편집기 칸이라 앞의 JSON 주석은 문단 읽기에서 걸러진다
+  'lg-pub-ansanuc': {
+    id: /fnDetail\('(\d+)'\)/, link: (id, o) => `${o}/homenew/12007/20316/bbsDetail.do?bbsIdx=${id}`,
+    body: /<div id="hwpEditorBoardContent"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<!--BaordView E-->/i,
+  },
+  'lg-pub-hu': {
+    id: /opView\('(\d+)'\)/, link: (id, o) => `${o}/user/bbs/BD_selectBbs.do?q_bbsCode=1006&q_bbscttSn=${id}`,
+    body: /<td class="contents" colspan="6">([\s\S]*?)<\/td>\s*<\/tr>\s*<\/tbody>/i,
+  },
+  'lg-pub-ddcsiseol': {
+    id: /\.\/(\d+)\/board_view\.do/, link: (id, o) => `${o}/main/board/13/${id}/board_view.do`,
+    body: /<div class="cont">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div class="naviTable">/i,
+  },
+  //   경기도사회적경제원: 목록 제목은 fn_edit('detail','64자리 값','N'), 상세는 board.do?idx=값&act=detail
+  'lg-pub-gsic': {
+    id: /fn_edit\('detail',\s*'([0-9a-f]{64})'/, link: (id, o) => `${o}/home/kor/M209147177/board.do?idx=${id}&act=detail`,
+    body: /<div class="editor_view">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="post_nav">/i,
+  },
+  //   경기도일자리재단·김포문화재단: /main/pst/ 게시판 (view.do?pst_id=게시판&pst_sn=글번호, 뒤의 search 값은 없어도 열린다). 일자리재단 목록은 카드형이고 제목 앞에 'N' 표시가 붙는다
+  'lg-pub-gjf': {
+    id: /pst_sn=(\d+)/, link: (id, o) => `${o}/main/pst/view.do?pst_id=news_data&pst_sn=${id}`,
+    body: /<div class="editor_cont">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="center cm_btn_area/i,
+    title: /<div class="item_title">(?:\s*<i[^>]*>[^<]*<\/i>)?(?:\s*<!--[\s\S]*?-->)?([\s\S]*?)<\/div>/i,
+  },
+  'lg-pub-gcf': {
+    id: /pst_sn=(\d+)/, link: (id, o) => `${o}/main/pst/view.do?pst_id=news&pst_sn=${id}`,
+    body: /<div class="view_cont editor_content">([\s\S]*?)<\/div>\s*<\/td>\s*<\/tr>\s*<\/tbody>\s*<\/table>\s*<div class="bdt">/i,
+  },
+  //   경기도미래세대재단: 목록에 '구분'(보도자료 등) 열이 있다. 본문은 prose 칸
+  'lg-pub-gfgf': {
+    id: /view\.do\?article_seq=(\d+)/, link: (id, o) => `${o}/web/lay1/bbs/S1T40C45/A/30/view.do?article_seq=${id}`,
+    body: /<div class="prose max-w-none">([\s\S]*?)<\/div>\s*<\/td>/i,
+  },
+  'lg-pub-gcon': {
+    id: /view\.do\?nttId=(\d+)/, link: (id, o) => `${o}/gcon/bbs/B0000006/view.do?nttId=${id}&menuNo=200066`,
+    body: /<div class="dbdata">([\s\S]*?)<\/div>\s*(?:<\/div>\s*)?<div class="btn-set">/i,
+  },
+  'lg-pub-syf': {
+    id: /bbsIdx=(\d+)/, link: (id, o) => `${o}/web/board.do?menuIdx=300&bbsIdx=${id}`,
+    body: /<div class="contents pre"[^>]*>([\s\S]*?)<\/div>\s*<\/td>/i,
+  },
+  //   강남문화재단: gangnam.go.kr 안의 게시판 (글번호가 주소 경로에 들어간다)
+  'lg-pub-gfac': {
+    id: /gfac_media\/(\d+)\/view\.do/, link: (id, o) => `${o}/office/gfac/board/gfac_media/${id}/view.do?mid=gfac_data01`,
+    body: /<div class="post-content">([\s\S]*?)<\/div>\s*<!-- 첨부파일 -->/i,
+  },
+  //   서울연구원: 목록은 goView('글번호')(폼이지만 method=get), 상세 bbs/view.do?key=…&pstSn=글번호. 본문 앞의 첨부 목록(down-btn)은 건너뛴다. 본문이 짧은 요약뿐인 글이 많다
+  'lg-pub-si': {
+    id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
+    body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
+  },
 }
 
 // 서울특별시 (목록 표, 글 열기는 fnTbbsView(글번호) → ?bbsNo=158&nttNo=글번호). 본문은 한글(HWP) 문서 보기 틀이라 HTML에는 첫머리 요약(제목+핵심 줄)만 있다

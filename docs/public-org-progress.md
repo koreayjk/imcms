@@ -26,13 +26,41 @@
 - fmcs 틀: 글 주소 `?action=read&action-value=32자리`(세션과 무관하게 같은 값). 첨부(PDF·스캔 사진)만 있는 글은 본문이 비어 제목만 들어온다.
 - 코드 변경: `BoardCfg` 에 `button`(목록 제목이 `<button onclick=…>`)·`title`(제목 칸 지정) 추가, `parseNttDetail` 은 접근성 숨김 글(`span.skip`)을 본문에서 뺀다.
 
+### 같은 .do 게시판 계열 15곳 (2026-12-19)
+| 출처 키 | 기관 | 글 열기 |
+|---|---|---|
+| lg-pub-seoulmetro | 서울교통공사 | board.do?menuIdx=547&bbsIdx= |
+| lg-pub-happysd | 서울 성동구도시관리공단 | brd/m_14/view.do?seq= |
+| lg-pub-gncity | 서울 강남구도시관리공단 | bbs/BMSR00054/view.do?boardId= (목록은 javascript:view(), 본문 앞 MP3 안내 문장은 뺌) |
+| lg-pub-gfac | 강남문화재단 | gangnam.go.kr/office/gfac/board/gfac_media/글번호/view.do |
+| lg-pub-si | 서울연구원 | bbs/view.do?key=…&pstSn= (본문이 짧은 요약뿐인 글이 많음) |
+| lg-pub-gtrans | 경기교통공사 | web/lay1/bbs/S1T399C504/A/16/view.do?article_seq= |
+| lg-pub-gfgf | 경기도미래세대재단 | web/lay1/bbs/S1T40C45/A/30/view.do?article_seq= (목록에 구분 열) |
+| lg-pub-ansanuc | 안산도시공사 | bbsDetail.do?bbsIdx= (폼 전송이지만 GET 으로 열림, 한글 편집기 본문) |
+| lg-pub-hu | 화성도시공사 | user/bbs/BD_selectBbs.do?q_bbscttSn= |
+| lg-pub-ddcsiseol | 동두천시시설관리공단 | main/board/13/글번호/board_view.do (한글 편집기 본문) |
+| lg-pub-gsic | 경기도사회적경제원 | board.do?idx=64자리&act=detail |
+| lg-pub-gjf | 경기도일자리재단 | main/pst/view.do?pst_id=news_data&pst_sn= (카드 목록) |
+| lg-pub-gcf | 김포문화재단 | main/pst/view.do?pst_id=news&pst_sn= |
+| lg-pub-gcon | 경기콘텐츠진흥원 | gcon/bbs/B0000006/view.do?nttId= |
+| lg-pub-syf | 수원시청소년청년재단 | web/board.do?menuIdx=300&bbsIdx= |
+
+- 시험: 목록은 8~16건·날짜가 모두 읽혔고, 글 1~3건씩 본문이 읽혔다(저장한 HTML 기준). `decode` 에 `&ndash;`·`&mdash;` 추가.
+- 주의: 경기도 소속 기관(일자리재단·콘텐츠진흥원 등)은 경기도 보도자료(gnews)에도 같은 글이 올라올 수 있어 보도자료함에 중복으로 보일 수 있다. 공공누리·이용 조건 확인 전.
+
 ## 제외 (사유)
+- 성북구도시관리공단(gongdan.go.kr)·강남복지재단(welfare_report): 글이 사진(캡처 이미지)·첨부뿐이라 본문이 없음.
+- 경기도의료원: 목록 링크가 경기도뉴스포털(gnews) 글로 연결 — 이미 수집하는 경기도 보도자료와 중복.
+- 안산미래연구원: 목록 페이지가 21MB(이미지 내장)이고 최근 글이 드묾.
+- 용인시청소년미래재단: 목록 링크가 외부 언론사 기사('언론보도').
+- 평택시국제교류재단: 목록이 폼 전송(POST)이고 시험한 글이 채용 공고라 보도자료 게시판이 아님.
+- 송파문화재단: 글 주소를 열면 홈페이지 첫 화면(songpaculture.or.kr)으로 넘어가 본문을 읽을 수 없음.
 - 서울 중구시설관리공단(fmcs/401): 글이 PDF 첨부뿐이라 본문이 없음.
 - 광명시청소년재단(ntt 118): 글이 사진·첨부뿐이라 본문이 없음.
 - 부천도시공사(fmcs/163)·부천시여성청소년재단(ntt 11): '언론보도'(외부 기사 모음) 게시판.
 - 여주도시공사(board/list.do): 글 열기가 POST 전용(GET 은 목록으로 돌아옴).
 
 ## 다음에 할 일
-- A등급 나머지(약 64곳)는 기관별로 읽기 규칙이 필요하다(기타 `.do` 22, PHP 5, 워드프레스 1, 기타 36 …).
+- A등급 나머지(약 49곳)는 기관별로 읽기 규칙이 필요하다(PHP 5, 워드프레스 1, 기타 36 …).
 - X(접속 불가 52곳) 재시도, 인천·광역시·도 확대.
 - 이용 조건(공공누리 여부)은 기관마다 달라 확인 전이다.
