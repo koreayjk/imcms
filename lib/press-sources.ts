@@ -240,6 +240,7 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-snip', name: '성남산업진흥원 보도자료', url: 'https://www.snip.or.kr/SNIP/contents/Participation11.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-ansanart', name: '안산문화재단 보도자료', url: 'http://www.ansanart.com/web/contents/ansanart0506.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-nowonarts', name: '노원문화재단 보도자료', url: 'https://www.nowonarts.kr/channels/press-release/posts', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-hnart', name: '하남문화재단 보도자료', url: 'https://www.hnart.or.kr/artcenter/selectBbsNttList.do?bbsNo=15&key=225', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

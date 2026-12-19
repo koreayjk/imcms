@@ -609,6 +609,11 @@ export const BOARDS: Record<string, BoardCfg> = {
     id: /press-release\/posts\/(\d+)"/, link: (id, o) => `${o}/channels/press-release/posts/${id}`,
     body: /<div class="cell_box cont_width_875">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<div class="pagination_view">/i,
   },
+  //   하남문화재단: 목록 셀렉트 게시판(selectBbsNttList.do?bbsNo=15), 글은 selectBbsNttView.do?…&nttNo=글번호, 본문은 '내용' 행
+  'lg-pub-hnart': {
+    id: /selectBbsNttView\.do\?[^"]*nttNo=(\d+)/, link: (id, o) => `${o}/artcenter/selectBbsNttView.do?bbsNo=15&key=225&nttNo=${id}`,
+    body: /<th scope="row">내용<\/th>\s*<td>([\s\S]*?)<\/td>\s*<\/tr>/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
@@ -757,12 +762,14 @@ export function parseBoardDetail(page: string, key: string, origin: string, labe
   const inner = bm ? (bm[1] ?? bm[2]) : null
   if (!inner) return null
   // onError="this.src='…no_image.png'" 같은 속성 안의 src 를 사진 주소로 잘못 읽지 않게 이벤트 속성은 빼고 읽는다
-  const noEvents = inner.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '')
+  // 잘못된 </br> 는 <br> 로, '<하남 불교문화유산의 가치와 활용>' 처럼 한글로 시작하는 꺾쇠 글은 태그로 지워지지 않게 이스케이프한다
+  const fixed = inner.replace(/<\/br\s*>/gi, '<br>').replace(/<(?=[가-힣])([^<>]*)>/g, '&lt;$1&gt;')
+  const noEvents = fixed.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '')
   const imgs = Array.from(noEvents.matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi), (x) => { try { return new URL(decode(x[1]), origin).toString() } catch { return '' } })
     .filter((u) => /^https?:\/\//.test(u) && !/ico|btn|icon|blank|kogl|opentype|codetype/i.test(u))
   const extra = cfg?.image?.exec(page)?.[1]
   if (extra) { try { imgs.unshift(new URL(decode(extra).replace(/;jsessionid=[^?"']*/i, ''), origin).toString().replace(/^http:\/\/www\.suwon\.go\.kr/, 'https://www.suwon.go.kr')) } catch { /* 주소를 못 읽으면 건너뜀 */ } }
   const uniq = imgs.filter((u, n) => imgs.indexOf(u) === n).map((src) => ({ src }))
-  const paras = paragraphs(inner.replace(/&amp;nbsp;/gi, '<br><br>').replace(/&amp;(lsquo|rsquo|ldquo|rdquo|middot|hellip|quot|#39);/gi, '&$1;').replace(/&nbsp;/gi, ' '))
+  const paras = paragraphs(fixed.replace(/&amp;nbsp;/gi, '<br><br>').replace(/&amp;(lsquo|rsquo|ldquo|rdquo|middot|hellip|quot|#39);/gi, '&$1;').replace(/&nbsp;/gi, ' '))
   return paras.length ? build(paras, uniq, label) : null
 }
