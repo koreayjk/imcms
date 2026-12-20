@@ -756,6 +756,38 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id) => `http://www.sjfmc.or.kr/kor/sub02_05/cop/bbs/BBSMSTR_000000000016/selectBoardArticle.do?nttId=${id}&kind=&mno=sitemap_02&pageIndex=1&searchCnd=&searchWrd=`,
     body: /<td[^>]*class="tbl_cnts\ cell_left"[^>]*>([\s\S]*?)<\/td>\s*(?:<!--[\s\S]*?-->\s*)*<\/tr>\s*(?:<!--[\s\S]*?-->\s*)*<tr[^>]*class="board_images"/i,
   },
+  'lg-pub-r417': { // 제주관광공사
+    id: /\&bno=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.ijto.or.kr/korean/Bd/view.php?btable=report_info&bno=${id}&p=1&lcate=`,
+    body: /<div[^>]*class="boardCon"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<dl[^>]*class="prev\-next"/i,
+    title: /<dt>([\s\S]*?)<\/dt>/i,
+  },
+  'lg-pub-r420': { // 제주에너지공사
+    id: /\-press\/([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.jejuenergy.or.kr/notify-press/${id}?page=1&q=&field=all`,
+    body: /<div[^>]*class="je\-board\-body"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/article>\s*(?:<!--[\s\S]*?-->\s*)*<nav[^>]*class="je\-board\-adjacent"/i,
+    title: /<h2>([\s\S]*?)<\/h2>/i,
+  },
+  'lg-pub-r1039': { // 나주시천연염색문화재단
+    id: /\?idx=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.naturaldyeing.or.kr/www/join/press_release?idx=${id}&mode=view`,
+    body: /<div[^>]*class="board_cont"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="board_button_list"/i,
+  },
+  'lg-pub-r318': { // 여수시도시관리공단
+    id: /\?idx=([A-Za-z0-9_%]+)/,
+    link: (id) => `http://www.yumcorp.or.kr/www/notify/news_release?idx=${id}&mode=view`,
+    body: /<div[^>]*class="viewbox"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="file_viewbox"/i,
+  },
+  'lg-pub-r864': { // 대전광역시사회서비스원
+    id: /\&list_no=([A-Za-z0-9_%]+)/,
+    link: (id) => `https://daejeon.pass.or.kr/board.es?mid=a10206000000&bid=0006&act=view&list_no=${id}&tag=&nPage=1`,
+    body: /<div[^>]*class="tstyle_view"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<p[^>]*class="BtnArea"/i,
+  },
+  //   진주시시설관리공단·남해군관광문화재단: .web 틀 (?gcode=…&idx=글번호&amode=view), 본문은 substance 칸
+  'lg-pub-r701': { // 남해군관광문화재단
+    id: /&idx=(\d+)&amode=view/, link: (id) => `https://www.namhaetour.org/01254/01257.web?gcode=1003&idx=${id}&amode=view&`,
+    body: /<div class="substance">([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div class="infomenu1">/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,

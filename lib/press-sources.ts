@@ -273,6 +273,12 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r253', name: '단양관광공사 보도자료', url: 'http://www.dytc.or.kr/main/208', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1162', name: '에코융합섬유연구원 보도자료', url: 'http://www.kictex.re.kr/bbs/board.php?bo_table=newsroom', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r93', name: '세종특별자치시시설관리공단 보도자료', url: 'http://www.sjfmc.or.kr/kor/sub02_05/cop/bbs/BBSMSTR_000000000016/selectBoardList.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r417', name: '제주관광공사 보도자료', url: 'http://www.ijto.or.kr/korean/Bd/list.php?btable=report_info', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r420', name: '제주에너지공사 보도자료', url: 'http://www.jejuenergy.or.kr/notify-press', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1039', name: '나주시천연염색문화재단 보도자료', url: 'http://www.naturaldyeing.or.kr/www/join/press_release', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r318', name: '여수시도시관리공단 보도자료', url: 'http://www.yumcorp.or.kr/www/notify/news_release', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r864', name: '대전광역시사회서비스원 보도자료', url: 'https://daejeon.pass.or.kr/menu.es?mid=a10206000000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r701', name: '남해군관광문화재단 보도자료', url: 'https://www.namhaetour.org/01254/01257.web', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]
