@@ -279,6 +279,16 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r318', name: '여수시도시관리공단 보도자료', url: 'http://www.yumcorp.or.kr/www/notify/news_release', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r864', name: '대전광역시사회서비스원 보도자료', url: 'https://daejeon.pass.or.kr/menu.es?mid=a10206000000', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r701', name: '남해군관광문화재단 보도자료', url: 'https://www.namhaetour.org/01254/01257.web', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1239', name: '청양군지역활성화재단 보도자료', url: 'http://www.ccf.or.kr/ccf/html/sub04/0403.html', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1071', name: '영암문화관광재단 보도자료', url: 'http://yacf.or.kr/notice/P.cs?m=304', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1022', name: '인천연구원 보도자료', url: 'http://www.ii.re.kr/base/linked/press/list?menuLevel=2&menuNo=89', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r387', name: '통영관광개발공사 보도자료', url: 'http://corp.ttdc.kr/board/board.aspx?tbl=news', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r472', name: '원주문화재단 보도자료', url: 'http://www.wcf.or.kr/community/news.php?tsort=4&msort=25&ssort=', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1041', name: '담양군문화재단 보도자료', url: 'https://www.damyangcf.or.kr/user/board/lists/board_cd/5010', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1172', name: '전주농생명소재연구원 보도자료', url: 'http://www.jami.re.kr/board/bbs/board.php?bo_table=news', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r886', name: '부산문화재단 보도자료', url: 'http://www.bscf.or.kr/view.do?no=1017', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r901', name: '부산진문화재단 보도자료', url: 'http://www.bsjincf.or.kr/02_new/new09.asp', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1242', name: '충남평생교육진흥원 보도자료', url: 'https://www.clehrd.or.kr/bbs/BBSMSTR_000000000042/list.do', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

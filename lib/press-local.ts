@@ -25,7 +25,12 @@ function paragraphs(inner: string): string[] {
   const parts = /<p[\s>]/i.test(cleaned)
     ? Array.from(cleaned.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi), (m) => m[1]).flatMap((x) => x.split(/(?:<br\s*\/?>\s*){2,}/i))
     : cleaned.split(/<br\s*\/?>|\n\s*\n/i)
-  return parts.map((p) => text(p)).filter((p) => p.length > 1)
+  const out = parts.map((p) => text(p)).filter((p) => p.length > 1)
+  // <p> 는 거의 비어 있고 글이 <div> 로 나뉜 본문(전주농생명 등)은 <p> 만 읽으면 글이 사라지므로 <div> 끝에서 문단을 나눈다
+  if (/<p[\s>]/i.test(cleaned) && out.join('').length < text(cleaned).length * 0.5) {
+    return cleaned.split(/<br\s*\/?>|<\/div>|\n\s*\n/i).map((p) => text(p)).filter((p) => p.length > 1)
+  }
+  return out
 }
 
 function build(paras: string[], images: { src: string; alt?: string }[], credit: string) {
@@ -788,6 +793,57 @@ export const BOARDS: Record<string, BoardCfg> = {
     id: /&idx=(\d+)&amode=view/, link: (id) => `https://www.namhaetour.org/01254/01257.web?gcode=1003&idx=${id}&amode=view&`,
     body: /<div class="substance">([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div class="infomenu1">/i,
   },
+  'lg-pub-r1239': { // 청양군지역활성화재단
+    id: /\?mode=V&no=([0-9a-f]{32})/, title: /<strong class='title'>([\s\S]*?)<\/strong>/i,
+    link: (id) => `http://www.ccf.or.kr/ccf/html/sub04/0403.html?mode=V&no=${id}&GotoPage=1`,
+    body: /<div class="ui bbs--view--content">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div class="box-footer"/i,
+  },
+  'lg-pub-r1071': { // 영암문화관광재단
+    id: /[?&]ntId=(\d+)/, title: /<h2>([\s\S]*?)<\/h2>/i,
+    link: (id) => `http://yacf.or.kr/notice/P.cs?m=304&act=view&ntId=${id}`,
+    body: /<td class="notice_content"[^>]*>([\s\S]*?)<\/td>/i,
+    image: /<\/table>\s*<img src="(\/imgview\.cs\?file=\/notice\/[^"]+)"/i,
+  },
+  'lg-pub-r1022': { // 인천연구원
+    id: /press\/read\?contCd=(\d+)/,
+    link: (id) => `http://www.ii.re.kr/base/linked/press/read?contCd=${id}&menuLevel=2&menuNo=89`,
+    body: /<div class="board-view-basic-contents">([\s\S]*?)<\/div>\s*<!-- \/\/ board_view_con/i,
+  },
+  'lg-pub-r387': { // 통영관광개발공사
+    id: /mode=view&seq=(\d+)/,
+    link: (id) => `http://corp.ttdc.kr/board/board.aspx?tbl=news&mode=view&seq=${id}&startIndex=0`,
+    body: /<span id="MainContent_ctl00_lblContent"[^>]*>([\s\S]*?)<\/span>\s*<\/td>\s*<\/tr>\s*<tr>\s*<td colspan="2" class="boardViewline">/i,
+  },
+  'lg-pub-r472': { // 원주문화재단
+    id: /[?&]no=(\d+)&mode=detail/,
+    link: (id) => `http://www.wcf.or.kr/community/news.php?tsort=4&msort=25&ssort=&no=${id}&mode=detail&page=1`,
+    body: /<div class="bbs_vcont">([\s\S]*?)<\/div>\s*<div class="bbs_vlink">/i,
+  },
+  'lg-pub-r1041': { // 담양군문화재단
+    id: /\/wr_no\/(\d+)/,
+    link: (id) => `https://www.damyangcf.or.kr/user/board/view/board_cd/5010/wr_no/${id}/board_cd/5010`,
+    body: /<div class="view_contents">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div id="footer">/i,
+  },
+  'lg-pub-r1172': { // 전주농생명소재연구원
+    id: /bo_table=news&wr_id=(\d+)/,
+    link: (id) => `http://www.jami.re.kr/board/bbs/board.php?bo_table=news&wr_id=${id}`,
+    body: /<span id="writeContents">([\s\S]*?)<\/span>\s*<\/td>\s*<\/tr>\s*<tr><td colspan='6' class='border_none'>/i,
+  },
+  'lg-pub-r886': { // 부산문화재단 (공공누리 1유형 표시 있음)
+    id: /\bshow\((\d+)\)/, title: /<div class="wcon_use">([\s\S]*?)<\/div>/i,
+    link: (id) => `http://www.bscf.or.kr/view.do?no=1017&pgMode=show&pstSn=${id}&siteId=SITE003&bbsId=BRD0002&pageIndex=1`,
+    body: /<div class="bv-cont">([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<ul class="bv-file">/i,
+  },
+  'lg-pub-r901': { // 부산진문화재단
+    id: /ViewFunc\((\d+)\)/, title: /<strong class="tit">([\s\S]*?)<\/strong>/i,
+    link: (id) => `http://www.bsjincf.or.kr/02_new/new09_view.asp?idx=${id}`,
+    body: /<div class="view_detail">([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div class="button_box">/i,
+  },
+  'lg-pub-r1242': { // 충남평생교육진흥원
+    id: /fn_search_detail\('([A-Za-z0-9]+)'\)/, button: true, title: /<strong class="bbs__title">([\s\S]*?)<\/strong>/i,
+    link: (id) => `https://www.clehrd.or.kr/bbs/BBSMSTR_000000000042/view.do?nttId=${id}`,
+    body: /<div class="board-view__contents-inner">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="board-view__file">/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
@@ -884,7 +940,7 @@ function boardTitle(anchor: string, inner: string, cfg?: BoardCfg): string {
 
 // 목록에서 제목이 들어 있는 요소: 기본은 <a href>, button 형 게시판(cfg.button)은 <button onclick=…>
 function titleEls(html: string, cfg: BoardCfg): { full: string; inner: string; index: number }[] {
-  const re = cfg.button ? /<button\b[^>]*>([\s\S]*?)<\/button>/gi : /<a[^>]+href="[^"]+"[^>]*>([\s\S]*?)<\/a>/gi
+  const re = cfg.button ? /<button\b[^>]*>([\s\S]*?)<\/button>/gi : /<a[^>]+href=(?:"[^"]+"|'[^']+'|[^\s"'>]+)[^>]*>([\s\S]*?)<\/a>/gi
   return Array.from(html.matchAll(re), (m) => ({ full: m[0], inner: m[1], index: m.index ?? 0 }))
 }
 
