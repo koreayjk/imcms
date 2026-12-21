@@ -198,7 +198,6 @@ export const PRESS_SOURCES: PressSource[] = [
   // 지자체 산하 공공기관(지방공사·공단·출자출연기관) 보도자료: 행정안전부 '지방공공기관 현황'(2025-12-31) 서울·경기 조사표(public_org_survey)에서 목록·글이 GET 으로 읽히는 곳.
   //   규칙은 press-local.ts 의 BOARDS (lg-pub-*). 첨부(PDF·스캔 사진)만 올리는 곳은 본문이 비어 제목만 들어온다
   { key: 'lg-pub-nowon-fmc', name: '서울 노원구시설관리공단 보도자료', url: 'http://www.nowonsc.kr/fmcs/134', kind: 'gov', adapter: 'board' },
-  { key: 'lg-pub-eunpyeong-fmc', name: '서울 은평구시설관리공단 보도자료', url: 'http://www.efmc.or.kr/fmcs/60', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-yangcheon-fmc', name: '서울 양천구시설관리공단 보도자료', url: 'http://www.ycs.or.kr/fmcs/103', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-hswf', name: '화성시여성가족청소년재단 보도자료', url: 'https://www.hswf.or.kr/fmcs/480', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-hsbiz', name: '화성산업진흥원 보도자료', url: 'https://www.hsbiz.or.kr/bbs/BBSMSTR_000000000059/list.do', kind: 'gov', adapter: 'board' },
@@ -257,7 +256,6 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r502', name: '홍천문화재단 보도자료', url: 'https://www.hccf.or.kr/Home/H40000/H40200/boardList', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r675', name: '경남문화예술진흥원 보도자료', url: 'https://www.gcaf.or.kr/bbs/board.php?bo_table=sub3_2', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r676', name: '경상남도관광재단 보도자료', url: 'http://www.gnto.or.kr/sub04/sub05_01.php', kind: 'gov', adapter: 'board' },
-  { key: 'lg-pub-r724', name: '창원시상권활성화재단 보도자료', url: 'https://www.ccpa.kr/board_MOXA16', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r728', name: '창원시정연구원 보도자료', url: 'http://www.chari.re.kr/news/press.php', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r792', name: '영양군영양축제관광재단 보도자료', url: 'https://cnrh2520.mycafe24.com/albino/bbs/board.php?bo_table=bodo', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r819', name: '광주광역시기후에너지진흥원 보도자료', url: 'http://gcea.or.kr/menu.es?mid=a10301000000', kind: 'gov', adapter: 'board' },
@@ -270,7 +268,6 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r1220', name: '서천문화관광재단 보도자료', url: 'https://www.seocheonctf.or.kr/board/pRelease/list.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1221', name: '아산시먹거리재단 보도자료', url: 'http://www.asanfood.or.kr/develop/m_board/?tb_nm=foundation', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1283', name: '청주시문화산업진흥재단 보도자료', url: 'http://cjculture.org/sub.php?code=38', kind: 'gov', adapter: 'board' },
-  { key: 'lg-pub-r253', name: '단양관광공사 보도자료', url: 'http://www.dytc.or.kr/main/208', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1162', name: '에코융합섬유연구원 보도자료', url: 'http://www.kictex.re.kr/bbs/board.php?bo_table=newsroom', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r93', name: '세종특별자치시시설관리공단 보도자료', url: 'http://www.sjfmc.or.kr/kor/sub02_05/cop/bbs/BBSMSTR_000000000016/selectBoardList.do', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r417', name: '제주관광공사 보도자료', url: 'http://www.ijto.or.kr/korean/Bd/list.php?btable=report_info', kind: 'gov', adapter: 'board' },

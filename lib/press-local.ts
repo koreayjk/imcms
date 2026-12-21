@@ -467,7 +467,6 @@ export const BOARDS: Record<string, BoardCfg> = {
   // 서울 노원구·은평구·양천구시설관리공단과 화성시여성가족청소년재단: fmcs 틀 (보도자료 게시판 번호만 다르다)
   //   (중구시설관리공단 fmcs/401 은 글이 PDF 첨부뿐이라 본문이 없어 뺐다)
   'lg-pub-nowon-fmc': fmcsBoard(134),
-  'lg-pub-eunpyeong-fmc': fmcsBoard(60),
   'lg-pub-yangcheon-fmc': fmcsBoard(103),
   // 화성시여성가족청소년재단: 목록이 사진 카드(제목은 top_txt 칸)
   'lg-pub-hswf': fmcsBoard(480, { title: /<div class="top_txt">\s*<span>([\s\S]*?)<\/span>/i }),
@@ -681,11 +680,6 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id) => `http://www.gnto.or.kr/sub04/sub05_01.php?code=040501&page=1&bbsData=${id}||&search=&searchstring=&gubunx=&mode=view&m2=`,
     body: /<div[^>]*class="editor_view"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="board_view_file"/i,
   },
-  'lg-pub-r724': { // 창원시상권활성화재단
-    id: /\/board_MOXA16\/([A-Za-z0-9_%]+)/,
-    link: (id) => `https://www.ccpa.kr/board_MOXA16/${id}`,
-    body: /<div[^>]*class="content"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="footer"/i,
-  },
   'lg-pub-r728': { // 창원시정연구원
     id: /\&bbsData=([A-Za-z0-9_%]+)/,
     link: (id) => `http://www.chari.re.kr/news/press.php?code=press&category=&search=all&searchstring=&page=1&mode=view&bbsData=${id}`,
@@ -745,11 +739,6 @@ export const BOARDS: Record<string, BoardCfg> = {
     id: /\&no=([A-Za-z0-9_%]+)/,
     link: (id) => `http://cjculture.org/sub.php?code=38&mode=view&no=${id}&category=&page=1&search=&keyword=`,
     body: /<div[^>]*id="board_read"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*id="board_bottom"/i,
-  },
-  'lg-pub-r253': { // 단양관광공사
-    id: /\-value=([A-Za-z0-9_%]+)/,
-    link: (id) => `http://www.dytc.or.kr/main/208?action=read&action-value=${id}`,
-    body: /<div[^>]*class="board_content\ content_editor"[^>]*>([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<div[^>]*class="read_file"/i,
   },
   'lg-pub-r1162': { // 에코융합섬유연구원
     id: /\&wr_id=([A-Za-z0-9_%]+)/,
