@@ -843,6 +843,11 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id) => `https://www.cni.re.kr/main/board/view.do?boNo=${id}&no=34&baNo=5`,
     body: /<td colspan="4" id="readContent">([\s\S]*?)<\/td>\s*<\/tr>\s*<\/tbody>/i,
   },
+  'lg-pub-r62': { // 서해구시설공단 (인천)
+    id: /[?&]num=(\d+)/,
+    link: (id) => `https://www.issi.or.kr/sub/common_board.asp?ptype=view&num=${id}&page=1&mNo=MA050010000&bhead=&sfield=&sword=&spart=&sdate=&path_url=/sub/common_board.asp`,
+    body: /<td colspan="4" class="tbl_cnts">([\s\S]*?)<\/td>\s*<\/tr>/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
