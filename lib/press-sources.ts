@@ -286,6 +286,8 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r886', name: '부산문화재단 보도자료', url: 'http://www.bscf.or.kr/view.do?no=1017', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r901', name: '부산진문화재단 보도자료', url: 'http://www.bsjincf.or.kr/02_new/new09.asp', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1242', name: '충남평생교육진흥원 보도자료', url: 'https://www.clehrd.or.kr/bbs/BBSMSTR_000000000042/list.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1113', name: '해남문화관광재단 보도자료', url: 'https://www.haenamct.or.kr/menu.es?mid=a10405000000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1248', name: '충남연구원 보도자료', url: 'https://www.cni.re.kr/main/board/list.do?no=34&baNo=5', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]

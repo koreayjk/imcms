@@ -833,6 +833,16 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id) => `https://www.clehrd.or.kr/bbs/BBSMSTR_000000000042/view.do?nttId=${id}`,
     body: /<div class="board-view__contents-inner">([\s\S]*?)<\/div>\s*<\/div>\s*<div class="board-view__file">/i,
   },
+  'lg-pub-r1113': { // 해남문화관광재단
+    id: /[?&]list_no=(\d+)/, title: /^\s*([^<]+)/,
+    link: (id) => `https://www.haenamct.or.kr/gallery.es?mid=a10405000000&bid=0001&tag=&b_list=9&act=view&list_no=${id}`,
+    body: /<div class="contents">([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)*<\/article>/i,
+  },
+  'lg-pub-r1248': { // 충남연구원
+    id: /view\.do\?boNo=(\d+)&no=34/,
+    link: (id) => `https://www.cni.re.kr/main/board/view.do?boNo=${id}&no=34&baNo=5`,
+    body: /<td colspan="4" id="readContent">([\s\S]*?)<\/td>\s*<\/tr>\s*<\/tbody>/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
@@ -982,7 +992,7 @@ export function parseBoardDetail(page: string, key: string, origin: string, labe
   if (!inner) return null
   // onError="this.src='…no_image.png'" 같은 속성 안의 src 를 사진 주소로 잘못 읽지 않게 이벤트 속성은 빼고 읽는다
   // 잘못된 </br> 는 <br> 로, '<하남 불교문화유산의 가치와 활용>' 처럼 한글로 시작하는 꺾쇠 글은 태그로 지워지지 않게 이스케이프한다
-  const fixed = inner.replace(/<\/br\s*>/gi, '<br>').replace(/<(?=[가-힣])([^<>]*)>/g, '&lt;$1&gt;')
+  const fixed = inner.replace(/<!--[\s\S]*?-->/g, '').replace(/<\/br\s*>/gi, '<br>').replace(/<(?=[가-힣])([^<>]*)>/g, '&lt;$1&gt;')
   const noEvents = fixed.replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*')/gi, '')
   const imgs = Array.from(noEvents.matchAll(/<img[^>]+src=["']([^"']+)["'][^>]*>/gi), (x) => { try { return new URL(decode(x[1]), origin).toString() } catch { return '' } })
     .filter((u) => /^https?:\/\//.test(u) && !/ico|btn|icon|blank|kogl|opentype|codetype/i.test(u))
