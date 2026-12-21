@@ -822,7 +822,7 @@ export const BOARDS: Record<string, BoardCfg> = {
   'lg-pub-r1041': { // 담양군문화재단
     id: /\/wr_no\/(\d+)/,
     link: (id) => `https://www.damyangcf.or.kr/user/board/view/board_cd/5010/wr_no/${id}/board_cd/5010`,
-    body: /<div class="view_contents">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<div id="footer">/i,
+    body: /<div class="view_contents">([\s\S]*?)<\/div>(?:\s|<!--[\s\S]*?-->|<script[\s\S]*?<\/script>)*<\/div>(?:\s|<!--[\s\S]*?-->|<script[\s\S]*?<\/script>)*<\/div>(?:\s|<!--[\s\S]*?-->|<script[\s\S]*?<\/script>)*<\/div>(?:\s|<!--[\s\S]*?-->|<script[\s\S]*?<\/script>)*<div id="footer">/i,
   },
   'lg-pub-r1172': { // 전주농생명소재연구원
     id: /bo_table=news&wr_id=(\d+)/,
