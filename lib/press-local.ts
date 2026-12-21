@@ -186,7 +186,7 @@ export function parseNttDetail(page: string, base: string, label: string) {
 //   image: 본문 칸 밖에 있는 대표 사진의 주소(첫 번째 묶음)
 //   button: 목록의 제목이 <a href> 가 아니라 <button onclick="fn_search_detail('글번호')"> 인 게시판 (id 규칙은 그 button 태그 전체에 적용한다)
 //   title: 목록 제목 칸을 따로 지정한다 (카드·표에서 링크 안에 요약·날짜가 함께 있을 때)
-type BoardCfg = { id: RegExp; link: (id: string, origin: string) => string; body: RegExp; image?: RegExp; button?: boolean; title?: RegExp }
+type BoardCfg = { id: RegExp; link: (id: string, origin: string) => string; body: RegExp; image?: RegExp; button?: boolean; form?: boolean; title?: RegExp }
 
 // 시설관리공단·재단이 쓰는 'fmcs' 홈페이지 틀: 목록은 /fmcs/게시판번호, 글은 ?action=read&action-value=32자리 값 (GET 으로 열리고 값은 세션과 상관없이 같다)
 //   본문은 board_content 칸 (양천은 그 안에 한글(hwp) 칸이 한 겹 더 있다). 첨부(PDF·스캔 사진)만 있는 글은 본문이 비어 읽히지 않는다
@@ -848,6 +848,31 @@ export const BOARDS: Record<string, BoardCfg> = {
     link: (id) => `https://www.issi.or.kr/sub/common_board.asp?ptype=view&num=${id}&page=1&mNo=MA050010000&bhead=&sfield=&sword=&spart=&sdate=&path_url=/sub/common_board.asp`,
     body: /<td colspan="4" class="tbl_cnts">([\s\S]*?)<\/td>\s*<\/tr>/i,
   },
+  'lg-pub-r617': { // 오산문화재단 (목록은 POST 폼이지만 상세는 GET 으로 열림)
+    id: /goTo\.view\('list','(\d+)'/,
+    link: (id) => `https://osan.go.kr/arts/bbs/view.do?ptIdx=251&mId=0601040000&bIdx=${id}`,
+    body: /<div class="view_cont\s*">([\s\S]*?)<\/div>\s*<dl class="view_file/i,
+  },
+  'lg-pub-r767': { // 경주문화재단 (폼 GET)
+    id: /fnBoraBbsPageMove\('view',\s*'#bbsForm',\s*'(\d+)'\)/,
+    link: (id) => `https://www.garts.kr/index.do?bbsMode=view&bbsId=BBSMSTR_000000000082&menuId=00000256&nttId=${id}&pageIndex=1`,
+    body: /<div class="dtl_txt">([\s\S]*?)<\/div>\s*<\/div>\s*<\/div>\s*<\/div>\s*<!--\}bbs_view-->/i,
+  },
+  'lg-pub-r81': { // 울산시설공단 (목록 링크는 폼 제출 스크립트, 상세는 GET 으로 열림)
+    id: /getElementById\('subForm(\d+)'\)/,
+    link: (id) => `http://www.uic.or.kr/uimc/notify/noti07/selectBoardAllArticle.do?bbsId=BBSMSTR_000000000014&nttId=${id}`,
+    body: /<div class="bbs_cont">([\s\S]*?)<\/div>\s*<div class="btn_box">/i,
+  },
+  'lg-pub-r1171': { // 전주시정연구원 (폼 제출 버튼 목록, 상세는 GET 으로 열림, 제목 앞 (날짜) 제거)
+    form: true, id: /name="nttId"[^>]*value="(\d+)"/, title: /type="submit"\s+value="(?:\(\d{8}\))?([^"]+)"/i,
+    link: (id) => `https://jjri.re.kr/cop/bbs/selectArticleDetail.do?nttId=${id}&bbsId=BBSMSTR_000000000031`,
+    body: /<td colspan="5" class="cnt">([\s\S]*?)<\/td>\s*<\/tr>/i,
+  },
+  'lg-pub-r1018': { // 인천문화재단 (비밀번호 글('Y')은 제외, 상세는 GET 으로 열림)
+    id: /goView\('(\d+)',\s*'N'\)/, title: /<p class="title">([\s\S]*?)<\/p>/i,
+    link: (id) => `https://ifac.or.kr/bbs/view.do?bbsSn=${id}&key=m2503274391193`,
+    body: /<div class="contentsArea">([\s\S]*?)<\/div>\s*<div class="btnBoardGroup mt20">/i,
+  },
   'lg-pub-si': {
     id: /goView\('(\d+)'\)/, link: (id, o) => `${o}/bbs/view.do?key=2024100192&pstSn=${id}`,
     body: /<div class="bbs-cont">\s*(?:<!--[\s\S]*?-->\s*)?(?:<ul class="down-btn">[\s\S]*?<\/ul>)?([\s\S]*?)<\/div>\s*<div class="bbs-foot">/i,
@@ -944,7 +969,8 @@ function boardTitle(anchor: string, inner: string, cfg?: BoardCfg): string {
 
 // 목록에서 제목이 들어 있는 요소: 기본은 <a href>, button 형 게시판(cfg.button)은 <button onclick=…>
 function titleEls(html: string, cfg: BoardCfg): { full: string; inner: string; index: number }[] {
-  const re = cfg.button ? /<button\b[^>]*>([\s\S]*?)<\/button>/gi : /<a[^>]+href=(?:"[^"]+"|'[^']+'|[^\s"'>]+)[^>]*>([\s\S]*?)<\/a>/gi
+  // form: 글마다 <form> 안의 제출 버튼(input type=submit value=제목)으로 여는 목록. 글 번호는 폼 안의 hidden 값에서 읽는다
+  const re = cfg.form ? /<form\b[^>]*>([\s\S]*?)<\/form>/gi : cfg.button ? /<button\b[^>]*>([\s\S]*?)<\/button>/gi : /<a[^>]+href=(?:"[^"]+"|'[^']+'|[^\s"'>]+)[^>]*>([\s\S]*?)<\/a>/gi
   return Array.from(html.matchAll(re), (m) => ({ full: m[0], inner: m[1], index: m.index ?? 0 }))
 }
 

@@ -289,6 +289,11 @@ export const PRESS_SOURCES: PressSource[] = [
   { key: 'lg-pub-r1113', name: '해남문화관광재단 보도자료', url: 'https://www.haenamct.or.kr/menu.es?mid=a10405000000', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r1248', name: '충남연구원 보도자료', url: 'https://www.cni.re.kr/main/board/list.do?no=34&baNo=5', kind: 'gov', adapter: 'board' },
   { key: 'lg-pub-r62', name: '서해구시설공단 보도자료', url: 'https://www.issi.or.kr/sub/common_board.asp?mNo=MA050010000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r617', name: '오산문화재단 보도자료', url: 'https://osan.go.kr/arts/contents.do?mId=0601040000', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r767', name: '경주문화재단 보도자료', url: 'https://www.garts.kr/index.do?menuId=00000256', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r81', name: '울산시설공단 보도자료', url: 'http://www.uic.or.kr/notify/noti07.do', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1171', name: '전주시정연구원 보도자료', url: 'https://jjri.re.kr/cop/bbs/selectArticleList.do?bbsId=BBSMSTR_000000000031', kind: 'gov', adapter: 'board' },
+  { key: 'lg-pub-r1018', name: '인천문화재단 보도자료', url: 'https://ifac.or.kr/bbs/list.do?key=m2503274391193', kind: 'gov', adapter: 'board' },
   // 정책브리핑(korea.kr) RSS는 2026-07-01에 서비스가 중단되어 뺐다 (저작권 보호를 이유로 제공 방식 변경).
   //   이미 받아 둔 'kr-press' 보도자료는 보도자료함에 그대로 남는다. 정부 보도자료는 부처 메일 구독 → 보도자료 메일함으로 받는다
 ]
