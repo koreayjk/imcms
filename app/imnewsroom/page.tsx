@@ -18,6 +18,7 @@ import MoreFeatures from '@/components/product/MoreFeatures'
 import { Pill } from '@/components/product/Pill'
 import { HOME_LAYOUTS } from '@/lib/home-layouts'
 import { PRESS_SOURCES } from '@/lib/press-sources'
+import Strengths, { type MoreStrength, type Strength } from '@/components/product/Strengths'
 import { layoutDemoUrls } from '@/lib/trial-demo'
 
 export const dynamic = 'force-dynamic'
@@ -259,14 +260,13 @@ const AI_LIMITS: [string, number][] = (['basic', 'standard', 'premium'] as const
 const AI_MAX = Math.max(...AI_LIMITS.map(([, n]) => n))
 const GOV_COUNT = Math.floor(PRESS_SOURCES.filter((x) => x.kind === 'gov').length / 10) * 10
 
-type Strength = { icon: Icon; title: string; lead: string; stat: string; statNote: string; points: string[] }
 const STRENGTHS: Strength[] = [
   { icon: 'spark', title: 'AI 초안·법적 검수, 쓰는 만큼 넉넉하게', lead: '기자 수는 제한하지 않고 매체 한도 안에서 마음껏. 한도 걱정에 AI를 아끼지 않아도 됩니다.', stat: `월 최대 ${AI_MAX.toLocaleString('ko-KR')}회`, statNote: 'AI 초안·법적 검수 합계',
     points: [`베이직부터 월 ${AI_LIMITS[0][1].toLocaleString('ko-KR')}회, 프리미엄은 월 ${AI_MAX.toLocaleString('ko-KR')}회까지 (엔터프라이즈는 맞춤)`, `모자라면 100회 단위로 ${EXTRA_AI_FEE.toLocaleString('ko-KR')}원에 추가 — 요금제를 올리지 않아도 됩니다`, '편집장이 기자별 사용 한도를 정할 수도 있고, Gemini 기본·Claude 선택'] },
   { icon: 'inbox', title: '전국 지자체 보도자료가 알아서 모입니다', lead: '시·도·시·군·구 청과 지방공사·공단·재단 게시판을 30분마다 읽어 보도자료함 한 곳에 쌓습니다.', stat: `${GOV_COUNT}곳+`, statNote: '지자체·공공기관 (계속 추가 중)',
     points: ['기관 홈페이지를 돌아다니지 않고, 우리 매체 분야에 맞는 자료만 추천 탭에', '사진은 본문에, 한글·PDF·워드 첨부는 읽어서 본문에 자동 입력', '같은 자료는 하나로 합치고, 이미 쓴 자료는 “기사화됨”으로 표시'] },
   { icon: 'layout', title: '홈페이지 기사 배치, 클릭 몇 번이면 끝', lead: '코드도 디자이너도 필요 없습니다. 기사 제목을 검색해 칸에 넣기만 하면 홈 화면이 바뀝니다.', stat: '5가지 홈 모양', statNote: '한국형 3 · 미국형 2',
-    points: ['헤드라인·톱·주요뉴스 칸에 기사를 직접 배치, 비운 칸은 최신 기사로 자동 채움', '내 매체에 맞는 홈 모양을 골라 PC·모바일 화면으로 미리 보기', '슬라이드 넘김 간격, 협력·후원 기관 로고 띠까지 설정 화면에서'] },
+    points: ['헤드라인·톱·주요뉴스 칸에 기사를 직접 배치, 비운 칸은 최신 기사로 자동 채움', '내 매체의 실제 기사로 새 창에서 미리 보고, 저장하면 홈페이지에 바로 적용', '슬라이드 넘김 간격, 협력·후원 기관 로고 띠까지 설정 화면에서'] },
   { icon: 'chart', title: '기사별 성적을 한눈에', lead: '오늘 무엇이 읽혔는지, 어떤 기사가 반응이 컸는지 한 화면에서 봅니다.', stat: '한 화면', statNote: '조회·공유·댓글',
     points: ['오늘·이번 주·이번 달·올해·전체 조회수와 최근 30일 그래프', '기사별 조회·댓글·공유 순위, 기간과 정렬을 바꿔 가며 확인', '새 댓글을 보면서 바로 관리, 기자는 내가 쓴 기사의 성적만'] },
   { icon: 'receipt', title: '광고 배치와 수정, 직접 자유롭게', lead: '광고를 넣거나 바꿀 때마다 개발사에 요청하지 않아도 됩니다. 편집국에서 바로 고칩니다.', stat: '내 손으로', statNote: '배너·계약 광고',
@@ -274,7 +274,7 @@ const STRENGTHS: Strength[] = [
 ]
 
 // 그 밖의 강점 4가지 (위 5가지에 이어 6~9번)
-const MORE_STRENGTHS: { icon: Icon; title: string; lead: string; chip: string; points: string[] }[] = [
+const MORE_STRENGTHS: MoreStrength[] = [
   { icon: 'scale', title: 'AI 법적 검수', lead: '제출 전에 한 번 더. 위험한 문장을 찾아 고칠 문장까지 알려 줍니다.', chip: '명예훼손·저작권·개인정보',
     points: ['위험 문장마다 이유와 고칠 문장을 보여 주고, 바꾸기 / 그대로 두기를 고릅니다', '초안은 항상 “작성중”으로 저장되고 사람이 확인한 뒤 발행합니다', '법률 자문이 아닌 참고용 점검입니다'] },
   { icon: 'search', title: '네이버·구글 검색 등록 대행', lead: '개통할 때 운영팀이 검색 등록을 대신 끝내 드립니다.', chip: '세팅비 포함',
@@ -381,85 +381,16 @@ export default async function ProductHome() {
           </div>
         </div>
 
-        {/* ─── 강점 5가지 ─── */}
-        <section id="strengths" className="scroll-mt-16 bg-white">
-          <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:py-32">
-            <Reveal className="text-center">
-              <Eyebrow icon="check" color="#1D3461">IM 뉴스룸의 강점</Eyebrow>
-              <h2 className={`mt-5 ${H2}`}>쓰기 시작하면<br />차이가 나는 9가지</h2>
-              <p className="mx-auto mt-5 max-w-[34em] text-[17px] leading-[1.8] text-[#5B616B]">기사를 쓰고, 모으고, 배치하고, 성적을 보고, 광고를 붙이는 일. 편집국이 매일 하는 일부터 가볍게 만들었습니다. 그리고 검수·검색 등록·여러 매체·모바일까지 더했습니다.</p>
-            </Reveal>
-            <ol className="mt-14 space-y-5">
-              {STRENGTHS.map((x, i) => {
-                const hero = i === 0
-                return (
-                  <li key={x.title}>
-                    <Reveal>
-                      <div className={hero ? 'pn-shell-dark' : 'pn-shell'}>
-                        <div className={`${hero ? 'pn-core-dark text-white' : 'pn-core'} grid gap-8 p-7 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14`}>
-                          <div>
-                            <p className="flex items-center gap-3">
-                              <span className={`grid h-9 w-9 place-items-center rounded-full text-[15px] font-black ${hero ? 'bg-[#E8590C] text-white' : 'bg-[#1D3461] text-white'}`}>{i + 1}</span>
-                              <span className={`grid h-9 w-9 place-items-center rounded-xl ${hero ? 'bg-white/10 text-white' : 'bg-[#1D3461]/[0.06] text-[#16294D]'}`}><Glyph name={x.icon} className="h-[19px] w-[19px]" /></span>
-                            </p>
-                            <p className={`mt-6 text-[40px] font-black leading-none tracking-[-0.045em] sm:text-[52px] ${hero ? 'text-white' : 'text-[#1D3461]'}`}>{x.stat}</p>
-                            <p className={`mt-2 text-[14px] font-medium ${hero ? 'text-[#A9B8D6]' : 'text-[#5B616B]'}`}>{x.statNote}</p>
-                            {hero && (
-                              <div className="mt-7 space-y-2.5" aria-label="요금제별 AI 월 한도">
-                                {AI_LIMITS.map(([id, n]) => (
-                                  <div key={id} className="flex items-center gap-3 text-[13px]">
-                                    <span className="w-[4.5em] shrink-0 text-[#A9B8D6]">{PLANS.find((p) => p.id === id)?.name}</span>
-                                    <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-[#E8590C]" style={{ width: `${(n / AI_MAX) * 100}%` }} /></span>
-                                    <span className="w-[3.2em] shrink-0 text-right font-bold tabular-nums">{n.toLocaleString('ko-KR')}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                          <div>
-                            <h3 className="text-[24px] font-extrabold leading-[1.3] tracking-[-0.03em] sm:text-[28px]">{x.title}</h3>
-                            <p className={`mt-3 text-[16.5px] leading-[1.75] ${hero ? 'text-[#C9D4EA]' : 'text-[#5B616B]'}`}>{x.lead}</p>
-                            <ul className="mt-6 space-y-3">
-                              {x.points.map((t) => (
-                                <li key={t} className={`flex gap-3 text-[15.5px] leading-relaxed ${hero ? 'text-[#E3E9F5]' : 'text-[#3B4048]'}`}>
-                                  <span className={`mt-[3px] shrink-0 text-[14px] font-bold ${hero ? 'text-[#F5A524]' : 'text-[#16294D]'}`} aria-hidden>✓</span>
-                                  <span>{t}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-                        </div>
-                      </div>
-                    </Reveal>
-                  </li>
-                )
-              })}
-            </ol>
-            <ul className="mt-5 grid gap-5 md:grid-cols-2">
-              {MORE_STRENGTHS.map((x, i) => (
-                <li key={x.title}>
-                  <Reveal delay={(i % 2) * 90} className="h-full">
-                    <div className="pn-shell h-full"><div className="pn-core h-full p-7 sm:p-8">
-                      <p className="flex items-center gap-3">
-                        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#1D3461] text-[15px] font-black text-white">{i + 6}</span>
-                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#1D3461]/[0.06] text-[#16294D]"><Glyph name={x.icon} className="h-[19px] w-[19px]" /></span>
-                        <span className="rounded-full bg-[#F1F3F7] px-3 py-1 text-[12.5px] font-semibold text-[#3B4048]">{x.chip}</span>
-                      </p>
-                      <h3 className="mt-5 text-[21px] font-extrabold leading-[1.3] tracking-[-0.03em] sm:text-[23px]">{x.title}</h3>
-                      <p className="mt-2 text-[15.5px] leading-[1.7] text-[#5B616B]">{x.lead}</p>
-                      <ul className="mt-5 space-y-2.5">
-                        {x.points.map((t) => (
-                          <li key={t} className="flex gap-3 text-[15px] leading-relaxed text-[#3B4048]"><span className="mt-[3px] shrink-0 text-[14px] font-bold text-[#16294D]" aria-hidden>✓</span><span>{t}</span></li>
-                        ))}
-                      </ul>
-                    </div></div>
-                  </Reveal>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-8 text-center text-[12.5px] text-[#8C929B]">AI 사용 한도는 요금제와 매체 설정에 따라 다르며, 지자체·공공기관 출처는 계속 늘리고 있습니다. 보도자료의 이용 조건은 기관마다 다르니 배포처 약관을 화면에서 확인할 수 있게 해 둡니다. 검색 결과 반영에는 보통 며칠~2주가 걸리며 노출 순위는 보장되지 않습니다.</p>
-          </div>
-        </section>
+        {/* ─── 강점 5가지 + 4가지 ─── */}
+        <Strengths
+          eyebrow="IM 뉴스룸의 강점" h2Class={H2}
+          heading={<>쓰기 시작하면<br />차이가 나는 9가지</>}
+          intro="기사를 쓰고, 모으고, 배치하고, 성적을 보고, 광고를 붙이는 일. 편집국이 매일 하는 일부터 가볍게 만들었습니다. 그리고 검수·검색 등록·여러 매체·모바일까지 더했습니다."
+          items={STRENGTHS} more={MORE_STRENGTHS}
+          limits={AI_LIMITS.map(([id, n]) => ({ label: PLANS.find((p) => p.id === id)?.name ?? id, value: n }))}
+          limitsLabel="요금제별 AI 월 한도"
+          footnote="AI 사용 한도는 요금제와 매체 설정에 따라 다르며, 지자체·공공기관 출처는 계속 늘리고 있습니다. 보도자료의 이용 조건은 기관마다 다르니 배포처 약관을 화면에서 확인할 수 있게 해 둡니다. 검색 결과 반영에는 보통 며칠~2주가 걸리며 노출 순위는 보장되지 않습니다."
+        />
 
         {/* ─── 함께 송고 ─── */}
         <section id="multi" className="relative isolate scroll-mt-16 overflow-hidden bg-white text-[#0F1115]">

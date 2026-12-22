@@ -2,13 +2,15 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import { PRODUCT, isProductHost } from '@/lib/product'
-import { BETA_END_LABEL_EN, BETA_MONTHS, PLANS_EN, SETUP_FEE_USD, SETUP_WAIVER_MONTHS, firstPaymentUsd, isBeta, usd } from '@/lib/pricing-global'
+import { BETA_END_LABEL_EN, BETA_MONTHS, EXTRA_AI_USD, PLANS_EN, SETUP_FEE_USD, SETUP_WAIVER_MONTHS, firstPaymentUsd, isBeta, usd } from '@/lib/pricing-global'
 import { LAYOUTS_EN, demoUrlEn } from '@/lib/home-layouts-en'
 import ApplyFormEn from '@/components/product/ApplyFormEn'
 import PricingEn from '@/components/product/PricingEn'
 import IslandNav from '@/components/product/IslandNav'
 import { Pill } from '@/components/product/Pill'
 import { Reveal } from '@/components/product/Motion'
+import Strengths, { type MoreStrength, type Strength } from '@/components/product/Strengths'
+import { PRESS_SOURCES } from '@/lib/press-sources'
 import BrandMark from '@/components/BrandMark'
 
 export const dynamic = 'force-dynamic'
@@ -38,6 +40,35 @@ const FEATURES = [
   { t: 'Control over AI crawlers', d: 'Choose whether AI training bots may collect your articles while still allowing AI search to cite you. One setting, per title.' },
   { t: 'Secure by default', d: 'Two-factor authentication, sign-in history, remote sign-out and role-based access. Departed staff can be suspended in one click.' },
   { t: 'Mobile newsroom', d: 'Write, approve and publish from your phone with the Android app.' },
+]
+
+// Strengths: numbers are read from the plan table and the source list, so they follow when those change
+const aiLimit = (id: string) => Number((PLANS_EN.find((p) => p.id === id)?.specs.find(([k]) => k.startsWith('AI'))?.[1] ?? '').replace(/[^0-9]/g, ''))
+const AI_LIMITS_EN = (['basic', 'standard', 'premium'] as const).map((id) => ({ label: PLANS_EN.find((p) => p.id === id)?.name ?? id, value: aiLimit(id) }))
+const AI_MAX_EN = Math.max(...AI_LIMITS_EN.map((l) => l.value))
+const GOV_COUNT_EN = Math.floor(PRESS_SOURCES.filter((x) => x.kind === 'gov').length / 10) * 10
+
+const STRENGTHS_EN: Strength[] = [
+  { icon: 'spark', title: 'AI drafts and reviews, with room to use them', lead: 'No per-reporter fees. Use AI freely within your title’s monthly allowance instead of rationing it.', stat: `Up to ${AI_MAX_EN.toLocaleString('en-US')} a month`, statNote: 'AI drafts and reviews combined',
+    points: [`From ${AI_LIMITS_EN[0].value.toLocaleString('en-US')} a month on Basic to ${AI_MAX_EN.toLocaleString('en-US')} on Premium (Enterprise is custom)`, `Need more? Add 100 uses for $${EXTRA_AI_USD} without changing plans`, 'Editors can set a limit per reporter; drafting runs on Google Gemini or Anthropic Claude, and if one is down the other steps in'] },
+  { icon: 'inbox', title: 'Press releases that collect themselves', lead: 'New releases land in one inbox every 30 minutes, so reporters start from a source instead of a blank page.', stat: 'Every 30 min', statNote: 'New releases pulled in automatically',
+    points: ['PR Newswire categories plus US city, state and university feeds (currently centered on Texas)', `Titles in Korean also get ${GOV_COUNT_EN}+ Korean public agencies and newswire feeds`, 'AI turns a release into an original story, not a copy, and flags claims for the reporter to check'] },
+  { icon: 'layout', title: 'Arrange your homepage in a few clicks', lead: 'No code and no designer. Search for a story by title, drop it into a slot, and the front page changes.', stat: '5 layouts', statNote: 'Pick one, then place your stories',
+    points: ['Place stories in the headline, top and featured slots; empty slots fill with the latest stories automatically', 'Preview any layout in a new window with your own stories before saving. Saving applies it to your site right away', 'Slideshow timing and partner-logo strips are set on the same screen'] },
+  { icon: 'chart', title: 'See how every story performs', lead: 'What was read today, and which stories got a reaction, on one screen.', stat: 'One screen', statNote: 'Views, shares, comments',
+    points: ['Views for today, this week, this month, this year and all time, plus a 30-day chart', 'A ranking of stories by views, comments or shares, for any period', 'Moderate new comments as you watch, and reporters see only their own stories'] },
+  { icon: 'receipt', title: 'Place and edit ads yourself', lead: 'No more emailing a developer every time an ad goes in or changes. Do it in the newsroom.', stat: 'In your hands', statNote: 'Banners and contract ads',
+    points: ['Drag banners to reorder them or move them to another slot, with separate desktop and mobile images', 'Set a run period and the ad starts on its first day and comes down after the last', 'Reserve open dates on a calendar, and send quotes and run-confirmation PDFs from the same place'] },
+]
+const MORE_STRENGTHS_EN: MoreStrength[] = [
+  { icon: 'scale', title: 'AI risk review', lead: 'A second look before you publish. It flags risky sentences and suggests safer wording.', chip: 'Tuned to Korean media law',
+    points: ['Flags defamation, copyright and privacy risks with a suggested rewrite for each; you replace it or keep it', 'AI drafts are always saved as drafts: a human approves and publishes', 'Currently tuned to Korean media law. Elsewhere, treat it as an editorial checklist, not legal advice'] },
+  { icon: 'search', title: 'Search setup, done for you', lead: 'We handle the search-engine setup when we launch your site.', chip: 'Setup included',
+    points: ['We set up Google Search Console and submit your sitemap for you', 'News sitemap, RSS and structured data for Google out of the box', 'Moving from another system? Old URLs are redirected to your new stories where feasible, so your rankings are kept'] },
+  { icon: 'share', title: 'Several titles, one login', lead: 'No separate CMS contract and sign-in for every publication.', chip: 'Premium · group dashboard',
+    points: ['Publish one story to several titles at once; sections map automatically', 'Edit the original and the copies follow, with the original marked so search engines do not see duplicates', 'Per-title roles: editor on one title, reporter on another, and bylines switch to each title’s name'] },
+  { icon: 'phone', title: 'Write, approve and publish from your phone', lead: 'The newsroom does not stop when you leave the desk.', chip: 'Android app',
+    points: ['Write, approve and publish from your phone, with photos watermarked with your title name automatically and video files up to 1 GB', 'Auto-save, revision history with one-click restore', 'Scheduled publishing for the time you choose'] },
 ]
 
 const STEPS = [
@@ -87,7 +118,7 @@ export default function ProductHomeEn() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(beta) }} />
       <IslandNav
         logo={<Logo />}
-        items={[{ href: '#features', label: 'Features' }, { href: '#layouts', label: 'Layouts' }, { href: '#how', label: 'How it works' }, { href: '#pricing', label: 'Pricing' }, { href: '#faq', label: 'FAQ' }]}
+        items={[{ href: '#strengths', label: 'Strengths' }, { href: '#features', label: 'Features' }, { href: '#layouts', label: 'Layouts' }, { href: '#how', label: 'How it works' }, { href: '#pricing', label: 'Pricing' }, { href: '#faq', label: 'FAQ' }]}
         loginHref={`${PRODUCT.appUrl}/login`}
         trialHref="#apply"
         labels={NAV_EN}
@@ -141,6 +172,16 @@ export default function ProductHomeEn() {
             </div>
           </div>
         </section>
+
+        {/* Strengths */}
+        <Strengths
+          eyebrow="Why IM Newsroom" h2Class={H2} locale="en-US"
+          heading={<>Nine things that make<br />a difference from day one</>}
+          intro="Writing, collecting, arranging, measuring and selling ads: the work a newsroom does every day, made lighter. Then review, search setup, several titles and mobile on top."
+          items={STRENGTHS_EN} more={MORE_STRENGTHS_EN}
+          limits={AI_LIMITS_EN} limitsLabel="Monthly AI allowance by plan"
+          footnote="AI allowances depend on your plan. The newsroom dashboard is currently in Korean (your public site can be fully in English) and an English interface is on our roadmap. Press-release usage terms vary by publisher, so please check each source’s terms. Search results usually take a few days to two weeks, and no ranking is guaranteed."
+        />
 
         {/* Features */}
         <section id="features" className="scroll-mt-16 bg-[#F7F8FA]">
