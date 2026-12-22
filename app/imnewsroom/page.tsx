@@ -273,6 +273,18 @@ const STRENGTHS: Strength[] = [
     points: ['배너를 끌어서 순서를 바꾸고 다른 자리로 옮기고, PC·모바일 이미지를 따로 올리기', '게재 기간을 정해 두면 시작일에 자동으로 나가고 끝나면 내려갑니다', '달력에서 빈 날짜를 골라 자리 예약, 견적서·게재 확인서(PDF)와 세금계산서 정보까지 한 곳에서'] },
 ]
 
+// 그 밖의 강점 4가지 (위 5가지에 이어 6~9번)
+const MORE_STRENGTHS: { icon: Icon; title: string; lead: string; chip: string; points: string[] }[] = [
+  { icon: 'scale', title: 'AI 법적 검수', lead: '제출 전에 한 번 더. 위험한 문장을 찾아 고칠 문장까지 알려 줍니다.', chip: '명예훼손·저작권·개인정보',
+    points: ['위험 문장마다 이유와 고칠 문장을 보여 주고, 바꾸기 / 그대로 두기를 고릅니다', '초안은 항상 “작성중”으로 저장되고 사람이 확인한 뒤 발행합니다', '법률 자문이 아닌 참고용 점검입니다'] },
+  { icon: 'search', title: '네이버·구글 검색 등록 대행', lead: '개통할 때 운영팀이 검색 등록을 대신 끝내 드립니다.', chip: '세팅비 포함',
+    points: ['서치어드바이저·서치콘솔 등록, 소유 확인, 사이트맵·RSS 제출까지', '발행하면 구글 뉴스가 알아보는 형식(기자·발행 시각·언론사 정보)으로 자동 표시', '다른 프로그램에서 옮겨 와도 옛 기사 주소를 새 기사로 연결해 검색 노출 유지'] },
+  { icon: 'share', title: '여러 매체, 한 번 로그인에 동시 송고', lead: '매체마다 CMS를 따로 계약하고 로그인할 필요가 없습니다.', chip: '프리미엄 · 그룹장 화면',
+    points: ['기사 한 건을 골라 다른 매체에도 한 번에 올리고, 섹션은 자동으로 맞춥니다', '원본을 고치면 사본에도 반영, 원본 표시로 검색엔진이 중복 문서로 보지 않습니다', '본문 바이라인의 매체 이름까지 자동으로 바뀝니다'] },
+  { icon: 'phone', title: '휴대폰으로 쓰고 승인하고 발행', lead: '현장에서도 편집국이 멈추지 않습니다.', chip: '설치 없이 웹에서',
+    points: ['휴대폰으로 기사 작성·승인·발행, 사진에는 매체 이름 워터마크가 자동으로', '컴퓨터가 꺼져도 쓰던 글은 자동 임시 저장, 발행 뒤 고친 내용은 기록·되돌리기', '지정한 시각에 맞춰 공개하는 예약 발행'] },
+]
+
 export default async function ProductHome() {
   const beta = isBeta()
   // 홈페이지 모양 5가지를 체험 신문의 실제 기사로 열어 보는 주소 (체험 신문이 없으면 구조 그림만)
@@ -374,8 +386,8 @@ export default async function ProductHome() {
           <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:py-32">
             <Reveal className="text-center">
               <Eyebrow icon="check" color="#1D3461">IM 뉴스룸의 강점</Eyebrow>
-              <h2 className={`mt-5 ${H2}`}>쓰기 시작하면<br />차이가 나는 5가지</h2>
-              <p className="mx-auto mt-5 max-w-[34em] text-[17px] leading-[1.8] text-[#5B616B]">기사를 쓰고, 모으고, 배치하고, 성적을 보고, 광고를 붙이는 일. 편집국이 매일 하는 일부터 가볍게 만들었습니다.</p>
+              <h2 className={`mt-5 ${H2}`}>쓰기 시작하면<br />차이가 나는 9가지</h2>
+              <p className="mx-auto mt-5 max-w-[34em] text-[17px] leading-[1.8] text-[#5B616B]">기사를 쓰고, 모으고, 배치하고, 성적을 보고, 광고를 붙이는 일. 편집국이 매일 하는 일부터 가볍게 만들었습니다. 그리고 검수·검색 등록·여러 매체·모바일까지 더했습니다.</p>
             </Reveal>
             <ol className="mt-14 space-y-5">
               {STRENGTHS.map((x, i) => {
@@ -423,7 +435,29 @@ export default async function ProductHome() {
                 )
               })}
             </ol>
-            <p className="mt-8 text-center text-[12.5px] text-[#8C929B]">AI 사용 한도는 요금제와 매체 설정에 따라 다르며, 지자체·공공기관 출처는 계속 늘리고 있습니다. 보도자료의 이용 조건은 기관마다 다르니 배포처 약관을 화면에서 확인할 수 있게 해 둡니다.</p>
+            <ul className="mt-5 grid gap-5 md:grid-cols-2">
+              {MORE_STRENGTHS.map((x, i) => (
+                <li key={x.title}>
+                  <Reveal delay={(i % 2) * 90} className="h-full">
+                    <div className="pn-shell h-full"><div className="pn-core h-full p-7 sm:p-8">
+                      <p className="flex items-center gap-3">
+                        <span className="grid h-9 w-9 place-items-center rounded-full bg-[#1D3461] text-[15px] font-black text-white">{i + 6}</span>
+                        <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#1D3461]/[0.06] text-[#16294D]"><Glyph name={x.icon} className="h-[19px] w-[19px]" /></span>
+                        <span className="rounded-full bg-[#F1F3F7] px-3 py-1 text-[12.5px] font-semibold text-[#3B4048]">{x.chip}</span>
+                      </p>
+                      <h3 className="mt-5 text-[21px] font-extrabold leading-[1.3] tracking-[-0.03em] sm:text-[23px]">{x.title}</h3>
+                      <p className="mt-2 text-[15.5px] leading-[1.7] text-[#5B616B]">{x.lead}</p>
+                      <ul className="mt-5 space-y-2.5">
+                        {x.points.map((t) => (
+                          <li key={t} className="flex gap-3 text-[15px] leading-relaxed text-[#3B4048]"><span className="mt-[3px] shrink-0 text-[14px] font-bold text-[#16294D]" aria-hidden>✓</span><span>{t}</span></li>
+                        ))}
+                      </ul>
+                    </div></div>
+                  </Reveal>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-8 text-center text-[12.5px] text-[#8C929B]">AI 사용 한도는 요금제와 매체 설정에 따라 다르며, 지자체·공공기관 출처는 계속 늘리고 있습니다. 보도자료의 이용 조건은 기관마다 다르니 배포처 약관을 화면에서 확인할 수 있게 해 둡니다. 검색 결과 반영에는 보통 며칠~2주가 걸리며 노출 순위는 보장되지 않습니다.</p>
           </div>
         </section>
 
