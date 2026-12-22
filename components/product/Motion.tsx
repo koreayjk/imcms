@@ -43,5 +43,5 @@ export function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
     io.observe(el)
     return () => io.disconnect()
   }, [to])
-  return <span ref={ref} className="tabular-nums">{n}{suffix}</span>
+  return <span ref={ref} className="tabular-nums">{n.toLocaleString('ko-KR')}{suffix}</span>
 }

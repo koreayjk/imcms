@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { headers } from 'next/headers'
 import Link from 'next/link'
 import { ISSUER, PRODUCT, appLink, isProductHost } from '@/lib/product'
-import { ANNUAL_FREE, ANNUAL_MONTHS, BETA_END_LABEL, BETA_PERIOD_LABEL, EXTRA_OUTLET_FEES, PLANS, PRESS_MAIL_ADDON_FEE, PRESS_MAIL_TRIAL, REGULAR_AFTER_LABEL, betaDaysLeft, isBeta, planCharge, won } from '@/lib/pricing'
+import { ANNUAL_FREE, ANNUAL_MONTHS, BETA_END_LABEL, BETA_PERIOD_LABEL, EXTRA_AI_FEE, EXTRA_OUTLET_FEES, PLANS, PRESS_MAIL_ADDON_FEE, PRESS_MAIL_TRIAL, REGULAR_AFTER_LABEL, betaDaysLeft, isBeta, planCharge, won } from '@/lib/pricing'
 import ProofDemo from '@/components/product/ProofDemo'
 import ApplyForm from '@/components/product/ApplyForm'
 import { Browser, Phone } from '@/components/product/Devices'
@@ -17,6 +17,7 @@ import IslandNav from '@/components/product/IslandNav'
 import MoreFeatures from '@/components/product/MoreFeatures'
 import { Pill } from '@/components/product/Pill'
 import { HOME_LAYOUTS } from '@/lib/home-layouts'
+import { PRESS_SOURCES } from '@/lib/press-sources'
 import { layoutDemoUrls } from '@/lib/trial-demo'
 
 export const dynamic = 'force-dynamic'
@@ -86,7 +87,7 @@ function Glyph({ name, className = '' }: { name: Icon; className?: string }) {
 }
 
 const FEATURES: { icon: Icon; title: string; body: string; color: string }[] = [
-  { icon: 'inbox', title: '보도자료 자동 수집', body: '뉴스와이어 14개 분야를 30분마다, 사진·영상까지', color: '#E5483A' },
+  { icon: 'inbox', title: '보도자료 자동 수집', body: '뉴스와이어 14개 분야와 지자체·공공기관 게시판을 30분마다, 사진·영상까지', color: '#E5483A' },
   { icon: 'mail', title: '메일로 받은 보도자료', body: '지메일 필터로 보도자료 메일만, 첨부 사진·문서도 본문에 · 부가 서비스(프리미엄 포함)', color: '#EA4335' },
   { icon: 'spark', title: 'AI 기사 초안', body: 'Gemini 기본·Claude 선택, 원문 대조 자동 점검', color: '#8B5CF6' },
   { icon: 'scale', title: 'AI 법적 검수', body: '명예훼손·저작권·개인정보 위험 문장을 찾아 고칠 문장까지', color: '#DC2626' },
@@ -253,6 +254,25 @@ function TrialStrip({ beta }: { beta: boolean }) {
   )
 }
 
+// 강점 5가지: 숫자는 요금표(lib/pricing)·수집 출처 목록에서 읽어 와서 바뀌어도 소개 페이지가 같이 따라간다
+const AI_LIMITS: [string, number][] = (['basic', 'standard', 'premium'] as const).map((id) => [id, Number((PLANS.find((p) => p.id === id)?.specs.find(([k]) => k.startsWith('AI'))?.[1] ?? '').replace(/[^0-9]/g, ''))])
+const AI_MAX = Math.max(...AI_LIMITS.map(([, n]) => n))
+const GOV_COUNT = Math.floor(PRESS_SOURCES.filter((x) => x.kind === 'gov').length / 10) * 10
+
+type Strength = { icon: Icon; title: string; lead: string; stat: string; statNote: string; points: string[] }
+const STRENGTHS: Strength[] = [
+  { icon: 'spark', title: 'AI 초안·법적 검수, 쓰는 만큼 넉넉하게', lead: '기자 수는 제한하지 않고 매체 한도 안에서 마음껏. 한도 걱정에 AI를 아끼지 않아도 됩니다.', stat: `월 최대 ${AI_MAX.toLocaleString('ko-KR')}회`, statNote: 'AI 초안·법적 검수 합계',
+    points: [`베이직부터 월 ${AI_LIMITS[0][1].toLocaleString('ko-KR')}회, 프리미엄은 월 ${AI_MAX.toLocaleString('ko-KR')}회까지 (엔터프라이즈는 맞춤)`, `모자라면 100회 단위로 ${EXTRA_AI_FEE.toLocaleString('ko-KR')}원에 추가 — 요금제를 올리지 않아도 됩니다`, '편집장이 기자별 사용 한도를 정할 수도 있고, Gemini 기본·Claude 선택'] },
+  { icon: 'inbox', title: '전국 지자체 보도자료가 알아서 모입니다', lead: '시·도·시·군·구 청과 지방공사·공단·재단 게시판을 30분마다 읽어 보도자료함 한 곳에 쌓습니다.', stat: `${GOV_COUNT}곳+`, statNote: '지자체·공공기관 (계속 추가 중)',
+    points: ['기관 홈페이지를 돌아다니지 않고, 우리 매체 분야에 맞는 자료만 추천 탭에', '사진은 본문에, 한글·PDF·워드 첨부는 읽어서 본문에 자동 입력', '같은 자료는 하나로 합치고, 이미 쓴 자료는 “기사화됨”으로 표시'] },
+  { icon: 'layout', title: '홈페이지 기사 배치, 클릭 몇 번이면 끝', lead: '코드도 디자이너도 필요 없습니다. 기사 제목을 검색해 칸에 넣기만 하면 홈 화면이 바뀝니다.', stat: '5가지 홈 모양', statNote: '한국형 3 · 미국형 2',
+    points: ['헤드라인·톱·주요뉴스 칸에 기사를 직접 배치, 비운 칸은 최신 기사로 자동 채움', '내 매체에 맞는 홈 모양을 골라 PC·모바일 화면으로 미리 보기', '슬라이드 넘김 간격, 협력·후원 기관 로고 띠까지 설정 화면에서'] },
+  { icon: 'chart', title: '기사별 성적을 한눈에', lead: '오늘 무엇이 읽혔는지, 어떤 기사가 반응이 컸는지 한 화면에서 봅니다.', stat: '한 화면', statNote: '조회·공유·댓글',
+    points: ['오늘·이번 주·이번 달·올해·전체 조회수와 최근 30일 그래프', '기사별 조회·댓글·공유 순위, 기간과 정렬을 바꿔 가며 확인', '새 댓글을 보면서 바로 관리, 기자는 내가 쓴 기사의 성적만'] },
+  { icon: 'receipt', title: '광고 배치와 수정, 직접 자유롭게', lead: '광고를 넣거나 바꿀 때마다 개발사에 요청하지 않아도 됩니다. 편집국에서 바로 고칩니다.', stat: '내 손으로', statNote: '배너·계약 광고',
+    points: ['배너를 끌어서 순서를 바꾸고 다른 자리로 옮기고, PC·모바일 이미지를 따로 올리기', '게재 기간을 정해 두면 시작일에 자동으로 나가고 끝나면 내려갑니다', '달력에서 빈 날짜를 골라 자리 예약, 견적서·게재 확인서(PDF)와 세금계산서 정보까지 한 곳에서'] },
+]
+
 export default async function ProductHome() {
   const beta = isBeta()
   // 홈페이지 모양 5가지를 체험 신문의 실제 기사로 열어 보는 주소 (체험 신문이 없으면 구조 그림만)
@@ -268,7 +288,7 @@ export default async function ProductHome() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: PRODUCT_JSONLD }} />
       <IslandNav
         logo={<Logo />}
-        items={[{ href: '#multi', label: '기능' }, { href: '#designs', label: '디자인 샘플' }, { href: '#ai', label: 'AI 초안' }, { href: '#search', label: '검색 등록' }, { href: '#security', label: '보안' }, { href: '#pricing', label: '요금' }, { href: `${PRODUCT.path}/start`, label: '창간 가이드' }, { href: `${PRODUCT.path}/migration`, label: '타사 이전' }, { href: '#faq', label: '자주 묻는 질문' }]}
+        items={[{ href: '#strengths', label: '강점' }, { href: '#multi', label: '기능' }, { href: '#designs', label: '디자인 샘플' }, { href: '#ai', label: 'AI 초안' }, { href: '#search', label: '검색 등록' }, { href: '#security', label: '보안' }, { href: '#pricing', label: '요금' }, { href: `${PRODUCT.path}/start`, label: '창간 가이드' }, { href: `${PRODUCT.path}/migration`, label: '타사 이전' }, { href: '#faq', label: '자주 묻는 질문' }]}
         loginHref={appLink('/login')}
         trialHref={appLink('/trial')}
       />
@@ -289,7 +309,7 @@ export default async function ProductHome() {
                 <span className="text-[#1D3461] sm:whitespace-nowrap">법적 검수까지.</span>
               </h1>
               <p className="mt-7 max-w-[31em] text-[17.5px] leading-[1.75] text-[#5B616B]">
-                보도자료 자동 수집, AI 초안, 기자·편집장 승인, 여러 매체 동시 송고가 기본입니다.
+                AI 초안·법적 검수 월 최대 {AI_MAX.toLocaleString('ko-KR')}회, 전국 지자체 보도자료 자동 수집, 홈 배치·통계·광고 관리까지 한 곳에서.
                 인터넷신문 편집국을 <b className="font-semibold text-[#0F1115]">월 11만 원부터</b> 쓰세요.
               </p>
               <div className="mt-10 flex flex-wrap gap-3">
@@ -327,10 +347,10 @@ export default async function ProductHome() {
         <section className="relative z-10 -mt-24 px-4 sm:px-6">
           <div className="pn-shell mx-auto max-w-[1100px]"><div className="pn-core grid grid-cols-2 overflow-hidden md:grid-cols-4">
             {[
-              { n: 15, s: '곳', label: '보도자료 출처 자동 연결', color: '#0F1115' },
+              { n: AI_MAX, s: '회', label: 'AI 초안·법적 검수 · 월 최대', color: '#1D3461' },
+              { n: GOV_COUNT, s: '곳+', label: '지자체·공공기관 보도자료 자동 수집', color: '#0F1115' },
               { n: 30, s: '분', label: '마다 새 보도자료 수집', color: '#0F1115' },
               { n: 11, s: '만 원', label: '부터 · 월 이용료 (VAT 별도 없음)', color: '#1D3461' },
-              { n: 1, s: '개', label: '계정으로 여러 매체 운영', color: '#0F1115' },
             ].map((x, i) => (
               <div key={x.label} className={`px-6 py-7 text-center ${i % 2 ? '' : 'border-r'} border-[#EEF0F3] md:border-r md:last:border-r-0 ${i < 2 ? 'border-b md:border-b-0' : ''}`}>
                 <p className="text-[38px] font-black tracking-[-0.045em] sm:text-[50px]" style={{ color: x.color }}><CountUp to={x.n} suffix={x.s} /></p>
@@ -348,6 +368,64 @@ export default async function ProductHome() {
             ))}
           </div>
         </div>
+
+        {/* ─── 강점 5가지 ─── */}
+        <section id="strengths" className="scroll-mt-16 bg-white">
+          <div className="mx-auto max-w-[1200px] px-4 py-24 sm:px-6 lg:py-32">
+            <Reveal className="text-center">
+              <Eyebrow icon="check" color="#1D3461">IM 뉴스룸의 강점</Eyebrow>
+              <h2 className={`mt-5 ${H2}`}>쓰기 시작하면<br />차이가 나는 5가지</h2>
+              <p className="mx-auto mt-5 max-w-[34em] text-[17px] leading-[1.8] text-[#5B616B]">기사를 쓰고, 모으고, 배치하고, 성적을 보고, 광고를 붙이는 일. 편집국이 매일 하는 일부터 가볍게 만들었습니다.</p>
+            </Reveal>
+            <ol className="mt-14 space-y-5">
+              {STRENGTHS.map((x, i) => {
+                const hero = i === 0
+                return (
+                  <li key={x.title}>
+                    <Reveal>
+                      <div className={hero ? 'pn-shell-dark' : 'pn-shell'}>
+                        <div className={`${hero ? 'pn-core-dark text-white' : 'pn-core'} grid gap-8 p-7 sm:p-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14`}>
+                          <div>
+                            <p className="flex items-center gap-3">
+                              <span className={`grid h-9 w-9 place-items-center rounded-full text-[15px] font-black ${hero ? 'bg-[#E8590C] text-white' : 'bg-[#1D3461] text-white'}`}>{i + 1}</span>
+                              <span className={`grid h-9 w-9 place-items-center rounded-xl ${hero ? 'bg-white/10 text-white' : 'bg-[#1D3461]/[0.06] text-[#16294D]'}`}><Glyph name={x.icon} className="h-[19px] w-[19px]" /></span>
+                            </p>
+                            <p className={`mt-6 text-[40px] font-black leading-none tracking-[-0.045em] sm:text-[52px] ${hero ? 'text-white' : 'text-[#1D3461]'}`}>{x.stat}</p>
+                            <p className={`mt-2 text-[14px] font-medium ${hero ? 'text-[#A9B8D6]' : 'text-[#5B616B]'}`}>{x.statNote}</p>
+                            {hero && (
+                              <div className="mt-7 space-y-2.5" aria-label="요금제별 AI 월 한도">
+                                {AI_LIMITS.map(([id, n]) => (
+                                  <div key={id} className="flex items-center gap-3 text-[13px]">
+                                    <span className="w-[4.5em] shrink-0 text-[#A9B8D6]">{PLANS.find((p) => p.id === id)?.name}</span>
+                                    <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-[#E8590C]" style={{ width: `${(n / AI_MAX) * 100}%` }} /></span>
+                                    <span className="w-[3.2em] shrink-0 text-right font-bold tabular-nums">{n.toLocaleString('ko-KR')}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                          <div>
+                            <h3 className="text-[24px] font-extrabold leading-[1.3] tracking-[-0.03em] sm:text-[28px]">{x.title}</h3>
+                            <p className={`mt-3 text-[16.5px] leading-[1.75] ${hero ? 'text-[#C9D4EA]' : 'text-[#5B616B]'}`}>{x.lead}</p>
+                            <ul className="mt-6 space-y-3">
+                              {x.points.map((t) => (
+                                <li key={t} className={`flex gap-3 text-[15.5px] leading-relaxed ${hero ? 'text-[#E3E9F5]' : 'text-[#3B4048]'}`}>
+                                  <span className={`mt-[3px] shrink-0 text-[14px] font-bold ${hero ? 'text-[#F5A524]' : 'text-[#16294D]'}`} aria-hidden>✓</span>
+                                  <span>{t}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </Reveal>
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="mt-8 text-center text-[12.5px] text-[#8C929B]">AI 사용 한도는 요금제와 매체 설정에 따라 다르며, 지자체·공공기관 출처는 계속 늘리고 있습니다. 보도자료의 이용 조건은 기관마다 다르니 배포처 약관을 화면에서 확인할 수 있게 해 둡니다.</p>
+          </div>
+        </section>
 
         {/* ─── 함께 송고 ─── */}
         <section id="multi" className="relative isolate scroll-mt-16 overflow-hidden bg-white text-[#0F1115]">
@@ -395,7 +473,7 @@ export default async function ProductHome() {
             <Reveal>
               <Eyebrow icon="inbox" color="#16294D">보도자료함</Eyebrow>
               <h2 className={`mt-5 ${H2}`}>보도자료를 찾으러 다니지 마세요.<br />메일함까지 알아서 모입니다.</h2>
-              <p className="mt-5 text-[17px] leading-[1.8] text-[#3B4048]">뉴스와이어와 정책브리핑의 보도자료가 30분마다 들어오고, <strong>기자 메일함으로 온 보도자료</strong>도 자동으로 같은 함에 쌓입니다. 우리 매체 분야에 맞는 것만 추천 탭에 뜹니다.</p>
+              <p className="mt-5 text-[17px] leading-[1.8] text-[#3B4048]">뉴스와이어와 전국 지자체·공공기관의 보도자료가 30분마다 들어오고, <strong>기자 메일함으로 온 보도자료</strong>도 자동으로 같은 함에 쌓입니다. 우리 매체 분야에 맞는 것만 추천 탭에 뜹니다.</p>
               <ul className="mt-7 space-y-3">
                 <Check>지메일 필터 한 번 설정하면 보도자료 메일만 자동 수집 (개인 메일은 제외) · 부가 서비스</Check>
                 <Check>보낸 기관·제목 정리, 첨부 사진은 본문에, 한글·PDF·워드 내용은 읽어서 본문에 자동 입력</Check>
