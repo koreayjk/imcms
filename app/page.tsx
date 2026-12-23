@@ -62,7 +62,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   if (site.preview || isDemo || site.layoutDemo) site = withLayout(site, wanted)
   const t = siteText(site)
   const L = site.lang
-  const [{ latest, mostViewed, bySection, pinned, heroSeconds, logoBlock, logoStrip }, indexSeries] = await Promise.all([getHomeData(site), getIndexSeries(site)])
+  const [{ latest, mostViewed, bySection, pinned, majorByCat, heroSeconds, logoBlock, logoStrip }, indexSeries] = await Promise.all([getHomeData(site), getIndexSeries(site)])
 
   if (!latest.length) {
     return (
@@ -92,6 +92,10 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
 
   // 편집판에서 고정한 기사가 먼저, 빈 자리는 최신 기사로 자동 배치
   Object.values(pinned).flat().forEach((a) => a && used.add(a.id))
+  // 주요뉴스를 분류 순서대로 채우는 매체: 분류마다 가장 최근 기사 1건 (홈의 다른 칸에 이미 놓인 기사면 그 분류의 다음 기사). 다른 칸이 가져가기 전에 먼저 잡아 둔다
+  const majorCats = (majorByCat ?? []).map((list) => list.find((a) => !used.has(a.id))).filter((a): a is PublicArticle => !!a)
+  const byCategory = !!site.majorCategories?.length && majorCats.length > 0
+  if (byCategory) majorCats.forEach((a) => used.add(a.id))
   const fill = (slots: (PublicArticle | null)[], pred: (a: PublicArticle) => boolean) =>
     slots.map((a) => a ?? take(1, pred)[0] ?? take(1)[0] ?? null).filter((a): a is PublicArticle => !!a)
 
@@ -111,7 +115,7 @@ export default async function HomePage({ searchParams }: { searchParams: Promise
   // 최신 기사 칸 4개: 편집판에서 고른 기사가 먼저, 빈 칸은 최신 기사로
   const pinnedUnder = pinned.under.filter((x): x is PublicArticle => !!x)
   const underHeadline = [...pinnedUnder, ...take(Math.max(0, 4 - pinnedUnder.length))].slice(0, 4)
-  const major = fill(pinned.major, hasImage)
+  const major = byCategory ? majorCats : fill(pinned.major, hasImage)
   // 오른쪽 광고(최대 20개)가 길어지면 왼쪽 빈자리에 채울 덤 기사 (화면에서 오른쪽 높이에 맞춰 연다. 기사가 모자라면 있는 만큼만)
   // 이슈 PICK(4)·포토뉴스(12): 편집판에서 비워 둔 자리는 아직 홈에 안 나온 최신 기사로 자동 배치
   //   이슈 PICK은 사진 있는 기사 먼저. 포토뉴스는 사진 있는 기사만 (사진 없는 고정 기사는 뺀다)
