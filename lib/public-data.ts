@@ -178,6 +178,8 @@ export type HomeData = {
   mostViewed: PublicArticle[]
   bySection: Record<string, PublicArticle[]>
   pinned: Record<SlotKey, (PublicArticle | null)[]>
+  // 주요뉴스를 분류 순서대로 채우는 매체(site.majorCategories): 분류마다 최근 기사 몇 건 (그 순서 그대로)
+  majorByCat?: PublicArticle[][]
   // 톱 헤드라인 슬라이드가 넘어가는 간격(초)
   heroSeconds?: number
   // 홈 편집판에서 채운 기관 로고 블록
@@ -226,10 +228,13 @@ async function loadHomeData(site: SiteConfig): Promise<HomeData> {
   if (!scope) return { latest: [], mostViewed: [], bySection: {}, pinned: emptyPinned() }
   const tops = topSections(site)
 
-  const [pinnedRes, latest, mostViewed, ...sections] = await Promise.all([
+  const majorSlugs = (site.majorCategories ?? []).filter((slug) => scope.catIds[slug])
+  const [pinnedRes, latest, mostViewed, majorRes, ...sections] = await Promise.all([
     pinnedArticles(scope),
     published(scope).order('published_at', { ascending: false }).limit(110),
     published(scope).order('view_count', { ascending: false }).limit(10),
+    // 주요뉴스 분류별 최근 기사 (홈의 다른 칸과 겹치면 다음 기사를 쓰도록 3건씩)
+    Promise.all(majorSlugs.map((slug) => published(scope).eq('category_id', scope.catIds[slug]).order('published_at', { ascending: false }).limit(3))),
     // 1차 섹션마다 (2차 메뉴 기사 포함)
     ...tops.map((s) => {
       const ids = familyIds(site, scope.catIds, s.slug)
@@ -246,6 +251,7 @@ async function loadHomeData(site: SiteConfig): Promise<HomeData> {
     logoStrip: pinnedRes.logoStrip,
     latest: (latest.data ?? []).map(toPublic),
     mostViewed: (mostViewed.data ?? []).map(toPublic),
+    ...(majorSlugs.length ? { majorByCat: majorRes.map((r) => (r.data ?? []).map(toPublic)) } : {}),
     bySection: Object.fromEntries(tops.map((s, i) => [s.slug, (sections[i].data ?? []).map(toPublic)])),
   }
 }

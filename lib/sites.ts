@@ -115,6 +115,8 @@ export type SiteConfig = {
   pressSources?: string[]
   // 홈 포토뉴스 띠 색 (없으면 매체 대표색). 예: 로고 속 청색 #002F7A
   photoColor?: string
+  // 홈 주요뉴스를 분류(카테고리) 순서대로 채운다: 분류마다 가장 최근 기사 1건씩 (없으면 편집판에서 고른 기사·최신 기사 방식)
+  majorCategories?: string[]
   // 카카오톡·페이스북 등에 링크를 올릴 때 나오는 대표 이미지 (1200×630 PNG/JPG)
   ogImage?: string
   // 브라우저 탭 아이콘 (편집장이 올린 정사각형 이미지. 없으면 로고)
@@ -314,6 +316,7 @@ export type OutletSiteSettings = {
   // 편집장이 보도자료함에서 직접 골라 추천에 넣은 출처
   pressSources?: string[]
   photoColor?: string
+  majorCategories?: string[]
   ogImage?: string
   iconUrl?: string
   trial?: boolean
@@ -487,6 +490,9 @@ export function buildSite(o: OutletRow, cats: CategoryRow[], preview = false): S
     pressTiers: cleanPressTiers(s.pressTiers),
     pressSources: cleanPressSources(s.pressSources),
     photoColor: typeof s.photoColor === 'string' && /^#[0-9a-f]{6}$/i.test(s.photoColor) ? s.photoColor : undefined,
+    majorCategories: Array.isArray(s.majorCategories)
+      ? s.majorCategories.filter((x): x is string => typeof x === 'string' && /^[a-z0-9-]{1,60}$/.test(x)).slice(0, 12)
+      : undefined,
     ogImage: (typeof s.ogImage === 'string' && s.ogImage) || defaultOgImage(s.logoUrl ?? code?.logoMark),
     iconUrl: (typeof s.iconUrl === 'string' && s.iconUrl) || undefined,
     trial: s.trial === true,
