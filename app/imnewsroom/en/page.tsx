@@ -127,7 +127,7 @@ export default function ProductHomeEn() {
         {/* Hero */}
         <section className="relative isolate overflow-hidden bg-white pb-24 pt-32 sm:pt-40 lg:pb-32">
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_45%_at_78%_18%,rgba(29,52,97,0.13),transparent_70%),radial-gradient(40%_35%_at_8%_70%,rgba(232,89,12,0.07),transparent_70%)]" />
-          <div className="mx-auto grid max-w-[1200px] items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
+          <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-14 px-4 sm:px-6 lg:grid-cols-[1.05fr_1fr]">
             <div>
               {beta && (
                 <p className="inline-flex items-center gap-2 rounded-full bg-white/80 px-3.5 py-1.5 text-[12.5px] font-medium text-[#5B616B] shadow-[inset_0_0_0_1px_rgba(232,89,12,0.18)]">
@@ -138,7 +138,7 @@ export default function ProductHomeEn() {
                 The newsroom, the website and the AI assistant. <span className="text-[#1D3461]">One service.</span>
               </h1>
               <p className="mt-6 max-w-[34em] text-[18px] leading-[1.7] text-[#5B616B]">
-                Write, review and publish from one place. AI drafts checked against your sources, editor approval, several titles on one account, newsletters and a fast news site, from <b className="font-semibold text-[#0F1115]">$99 a month</b>.
+                Write, review and publish from one place, with up to <b className="font-semibold text-[#0F1115]">{AI_MAX_EN.toLocaleString('en-US')} AI drafts and reviews a month</b>, checked against your sources. Editor approval, press releases that collect themselves, a homepage you arrange in a few clicks, story stats, ad management and a fast news site, from <b className="font-semibold text-[#0F1115]">$99 a month</b>.
               </p>
               <div className="mt-9 flex flex-wrap gap-3">
                 <Pill href="#apply">Apply now</Pill>
