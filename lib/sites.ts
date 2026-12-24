@@ -556,7 +556,7 @@ import { cleanAdSlots, type AdSlotSettings } from './ad-slot-settings'
 export type LogoItem = { name: string; img: string; url?: string }
 // 홈 중간의 "기관 로고 블록": 로고를 큼직한 상자로 가지런히 늘어놓는다 (한 줄에 3·4·5개). 홈 편집판 자료(home_layouts.layout.logoBlock)에 저장한다
 export type LogoBlock = { title?: string; cols?: 3 | 4 | 5; items: LogoItem[] }
-export type LogoStrip = { title?: string; speed?: 'slow' | 'normal' | 'fast'; items: LogoItem[] }
+export type LogoStrip = { title?: string; speed?: 'slow' | 'normal' | 'fast'; size?: 'large'; items: LogoItem[] }
 const STRIP_IMG_OK = (u: string) => u.startsWith('/sites/') || (!!process.env.NEXT_PUBLIC_SUPABASE_URL && u.startsWith(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/`))
 // 저장·표시 전에 걸러낸다: 로고 이미지는 이 서비스에 올린 것만, 링크는 http(s)만, 최대 40개
 const cleanLogoItems = (list: unknown): LogoItem[] => (Array.isArray(list) ? list : [])
@@ -571,7 +571,7 @@ export function cleanLogoStrip(v: unknown): LogoStrip | undefined {
   const o = (v ?? {}) as Partial<LogoStrip>
   const items = cleanLogoItems(o.items)
   if (!items.length) return undefined
-  return { title: String(o.title ?? '').trim().slice(0, 30) || undefined, speed: o.speed === 'slow' || o.speed === 'fast' ? o.speed : undefined, items }
+  return { title: String(o.title ?? '').trim().slice(0, 30) || undefined, speed: o.speed === 'slow' || o.speed === 'fast' ? o.speed : undefined, size: o.size === 'large' ? 'large' : undefined, items }
 }
 // 홈페이지 쇼츠 구역: 유튜브 채널(UC로 시작하는 24자 ID)의 쇼츠를 최신순으로 count개 (3~30, 기본 20). 한 화면에 6개씩 보이고 화살표로 넘긴다. 유튜브가 공개 목록으로는 최근 15개까지만 줘서, 그 이상은 YOUTUBE_API_KEY 가 있어야 한다
 export type ShortsSettings = { on: boolean; channelId: string; title?: string; count?: number }
