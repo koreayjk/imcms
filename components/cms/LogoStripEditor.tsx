@@ -47,6 +47,12 @@ export default function LogoStripEditor({ strip, onChange, outletId, staff = fal
             <option value="slow">{t('느리게', 'Slow')}</option><option value="normal">{t('보통', 'Normal')}</option><option value="fast">{t('빠르게', 'Fast')}</option>
           </select>
         </label>
+        <label className="block text-[13px]">
+          <span className="font-semibold">{t('로고 크기', 'Logo size')}</span>
+          <select value={strip.size ?? ''} onChange={(e) => put({ size: e.target.value === 'large' ? 'large' : undefined })} className="field-input mt-1">
+            <option value="">{t('보통 (작은 상자)', 'Normal (small boxes)')}</option><option value="large">{t('크게 (협력 기관 블록 크기, 테두리 없이)', 'Large (like the partner block, no border)')}</option>
+          </select>
+        </label>
       </div>
       <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
         {items.map((it, i) => (
