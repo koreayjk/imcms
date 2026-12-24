@@ -43,7 +43,11 @@ export async function generateMetadata(): Promise<Metadata> {
     ...(site.indexable ? { robots: { index: true, follow: true } } : {}),
     openGraph: { title: site.name, description: site.description, siteName: site.name, locale: siteText(site).ogLocale, type: 'website', images: site.ogImage ? [{ url: site.ogImage, width: 1200, height: 630 }] : undefined },
     twitter: { card: site.ogImage ? 'summary_large_image' : 'summary' },
-    alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: site.name }] } },
+    // 대표 주소: ?layout= 미리보기 같은 꼬리표가 붙은 주소가 따로 색인되지 않게, 검색 노출이 켜진 매체만 홈의 대표 주소를 알린다
+    alternates: {
+      ...(site.indexable ? { canonical: `${siteBaseUrl(site, (await headers()).get('host'))}/` } : {}),
+      types: { 'application/rss+xml': [{ url: '/rss.xml', title: site.name }] },
+    },
     // 네이버 서치어드바이저·구글 서치콘솔 소유 확인 (홈페이지 설정에서 넣는다)
     verification: {
       google: site.verification?.google,
