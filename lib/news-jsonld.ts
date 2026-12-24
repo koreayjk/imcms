@@ -36,6 +36,7 @@ export function newsArticleJsonLd(site: SiteConfig, a: PublicArticle, base: stri
 export function siteJsonLd(site: SiteConfig, base: string) {
   const abs = (u: string | null | undefined) => (!u ? undefined : /^https?:\/\//.test(u) ? u : `${base}${u.startsWith('/') ? '' : '/'}${u}`)
   const logo = abs(site.logoMark)
+  const sameAs = Array.from(new Set((site.socials ?? []).map((x) => x.url).filter((u) => /^https?:\/\//.test(u))))
   const data = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -56,6 +57,8 @@ export function siteJsonLd(site: SiteConfig, base: string) {
         url: `${base}/`,
         ...(logo ? { logo: { '@type': 'ImageObject', url: logo } } : {}),
         ...(site.description ? { description: site.description } : {}),
+        // 매체의 공식 SNS·채널(홈페이지 설정에 넣은 것): 검색엔진이 같은 매체로 묶어 이름 신호를 얻는다
+        ...(sameAs.length ? { sameAs } : {}),
         // 신뢰 정보 페이지 (매체소개·편집원칙·정정 안내): 검색·AI가 이 매체의 운영 원칙을 확인하는 곳
         masthead: `${base}/policy/about`,
         publishingPrinciples: `${base}/policy/editorial`,

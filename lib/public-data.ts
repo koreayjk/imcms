@@ -570,6 +570,36 @@ async function loadFeedArticles(site: SiteConfig, limit: number, sinceHours?: nu
 }
 export const getFeedArticles = outletCached('feed', loadFeedArticles)
 
+// 사이트맵용: 공개된 기사 전체의 주소·수정 시각만 (본문·사진 없이 가볍게).
+//   한 번에 가져올 수 있는 행 수가 1,000건으로 막혀 있어 1,000건씩 이어서 읽고, 사이트맵 한 파일의 상한(5만 건)을 넘지 않게 4만 건에서 멈춘다
+const SITEMAP_MAX = 40_000
+async function loadSitemapArticles(site: SiteConfig): Promise<{ id: string; lastmod: string }[]> {
+  if (isDemo) return demoArticles().map((a) => ({ id: a.id, lastmod: a.published_at ?? '' }))
+  const scope = await outletScope(site)
+  if (!scope) return []
+  const now = new Date().toISOString()
+  const out: { id: string; lastmod: string }[] = []
+  for (let from = 0; from < SITEMAP_MAX; from += 1000) {
+    const { data } = await scope.supabase
+      .from('articles')
+      .select('id, updated_at, published_at')
+      .eq('outlet_id', scope.outletId)
+      .eq('status', 'published')
+      .lte('published_at', now)
+      .order('published_at', { ascending: false })
+      .order('id')
+      .range(from, from + 999)
+    const rows = (data ?? []) as { id: string; updated_at: string | null; published_at: string | null }[]
+    for (const r of rows) out.push({ id: r.id, lastmod: new Date(r.updated_at ?? r.published_at ?? Date.now()).toISOString() })
+    if (rows.length < 1000) break
+  }
+  return out
+}
+export function getSitemapArticles(site: SiteConfig): Promise<{ id: string; lastmod: string }[]> {
+  if (isDemo) return loadSitemapArticles(site)
+  return unstable_cache(() => loadSitemapArticles(site), ['outlet-data', 'sitemap', cacheId(site), sectionsKey(site)], { revalidate: CACHE_SECONDS, tags: [outletTag(cacheId(site)), 'sites'] })()
+}
+
 // 사이트맵·RSS에 쓰는 대표 주소 (도메인이 연결돼 있으면 그 주소, 아니면 지금 접속한 주소)
 export function siteBaseUrl(site: SiteConfig, host: string | null) {
   const h = site.domains[0] ?? (host ?? '').split(',')[0].trim()

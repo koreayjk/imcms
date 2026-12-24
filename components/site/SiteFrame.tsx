@@ -92,7 +92,11 @@ export default function SiteFrame({ site, current, children, home }: Props) {
       {/* 넓은 화면(1840px 이상): 본문 오른쪽 바깥 빈 여백에 오른쪽 광고를 띄우고 스크롤을 따라다니게 한다.
           본문과 광고 칸을 같은 격자 칸에 겹쳐 두어, 광고가 본문보다 길면 그 높이만큼 아래 띠·푸터가 밀려 내려간다(덮지 않는다) */}
       <div className="grid">
-        <main id="content" className="col-start-1 row-start-1 min-w-0">{children}</main>
+        <main id="content" className="col-start-1 row-start-1 min-w-0">
+          {/* 홈에는 화면에 보이는 큰 제목이 없어, 검색·접근성 도구가 사이트 이름을 읽도록 숨은 제목을 둔다 */}
+          {home && <h1 className="sr-only">{site.nameEn && site.nameEn !== site.name ? `${site.name} ${site.nameEn}` : site.name}</h1>}
+          {children}
+        </main>
         <div data-fit-wing className="pointer-events-none col-start-1 row-start-1 ml-[calc(50%+616px)] hidden w-[300px] pt-7 min-[1840px]:block">
           <AdArea site={site} slot="sidebar" wing className="pointer-events-auto" />
         </div>
