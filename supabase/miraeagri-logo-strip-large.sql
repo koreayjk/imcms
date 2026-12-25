@@ -10,3 +10,7 @@ where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d';
 -- 청년후계농업경영협회 로고를 띠 맨 끝(31번째)에 추가 (이미 있으면 건너뜀)
 update public.home_layouts set layout = jsonb_set(layout, '{logoStrip,items}', (layout->'logoStrip'->'items') || '[{"name":"청년후계농업경영협회","url":"https://www.youngfarmer.co.kr/","img":"https://xmkrpjsetdneulyyasrf.supabase.co/storage/v1/object/public/media/020d226e-edea-4e08-a7d9-ba45bffba46d/2026/11/e1e4a2a7-2b95-446d-9caf-6bdc42def4de.webp"}]'::jsonb)
 where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d' and not (layout->'logoStrip'->'items') @> '[{"url":"https://www.youngfarmer.co.kr/"}]'::jsonb;
+
+-- 청년후계농업경영협회를 띠 맨 앞으로 옮김 (맨 끝이 이 기관일 때만)
+update public.home_layouts set layout = jsonb_set(layout, '{logoStrip,items}', jsonb_build_array(layout->'logoStrip'->'items'->-1) || (layout->'logoStrip'->'items' - (jsonb_array_length(layout->'logoStrip'->'items') - 1)))
+where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d' and layout->'logoStrip'->'items'->-1->>'url' = 'https://www.youngfarmer.co.kr/';
