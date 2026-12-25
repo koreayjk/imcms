@@ -12,5 +12,5 @@ update public.home_layouts set layout = jsonb_set(layout, '{logoStrip,items}', (
 where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d' and not (layout->'logoStrip'->'items') @> '[{"url":"https://www.youngfarmer.co.kr/"}]'::jsonb;
 
 -- 청년후계농업경영협회를 띠 맨 앞으로 옮김 (맨 끝이 이 기관일 때만)
-update public.home_layouts set layout = jsonb_set(layout, '{logoStrip,items}', jsonb_build_array(layout->'logoStrip'->'items'->-1) || (layout->'logoStrip'->'items' - (jsonb_array_length(layout->'logoStrip'->'items') - 1)))
-where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d' and layout->'logoStrip'->'items'->-1->>'url' = 'https://www.youngfarmer.co.kr/';
+update public.home_layouts set layout = jsonb_set(layout, '{logoStrip,items}', jsonb_build_array((layout->'logoStrip'->'items')->-1) || ((layout->'logoStrip'->'items') - (jsonb_array_length(layout->'logoStrip'->'items') - 1)))
+where outlet_id = '020d226e-edea-4e08-a7d9-ba45bffba46d' and (layout->'logoStrip'->'items')->-1->>'url' = 'https://www.youngfarmer.co.kr/';
