@@ -54,8 +54,8 @@ export default function SiteHeader({ site, current }: Props) {
           </div>
           <div className="h-1 bg-brand" />
         </div>
-      ) : site.homeLayout === 'editorial' ? (
-        /* 미국 스타일 1: 가운데 큰 제호 + 두 줄 구분선 + 가로 메뉴 */
+      ) : site.homeLayout === 'editorial' || tops.length >= 9 ? (
+        /* 미국 스타일 1 또는 메뉴 9개 이상: 가운데 큰 로고 + 두 줄 구분선 + 아래 가로 메뉴(여러 줄로 나열) */
         <div className="hidden lg:block">
           <div className="mx-auto max-w-[1200px] px-4">
             <div className="flex justify-end pt-3">
