@@ -34,7 +34,7 @@ export default function Logo({ site, size = 'lg' }: Props) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {mode === 'mark' && <img src={site.logoMark} alt="" className={`${big ? big.split(' ')[0] : s.mark} w-auto`} />}
       <span className="flex flex-col items-center leading-none">
-        <span className={`${s.name} font-extrabold tracking-[-0.04em] text-brand`}>{site.name}</span>
+        <span className={`${s.name} whitespace-nowrap font-extrabold tracking-[-0.04em] text-brand`}>{site.name}</span>
         {site.nameEn && (
           <span className="mt-1 flex items-center gap-1.5">
             <span className={`${s.rule} h-px bg-gold`} />

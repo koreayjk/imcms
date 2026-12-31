@@ -71,7 +71,7 @@ export default function SiteHeader({ site, current }: Props) {
       <div className="hidden lg:block">
         <div className="mx-auto flex h-[104px] max-w-[1200px] items-center gap-6 px-4">
           <Logo site={site} size="lg" />
-          <nav className="flex flex-1 justify-end" aria-label={t.mainNav}>
+          <nav className="flex min-w-0 flex-1 justify-end" aria-label={t.mainNav}>
             <NavList site={site} current={current} />
           </nav>
           <Link prefetch={false}
@@ -110,10 +110,13 @@ function NavList({ site, current, centered = false, size = 'text-[16.5px]' }: { 
   const t = siteText(site)
   // 번역판(영어 등)은 메뉴 이름이 길어 한 줄에 안 들어가므로 글자와 간격을 줄인다
   const tight = !!site.viewLang && centered
+  // 1차 메뉴가 9개 이상이면 오른쪽이 잘리지 않게 글자·간격을 줄이고, 그래도 넘치면 다음 줄로 내린다
+  const many = tops.length >= 9
   if (tight) size = 'text-[14.5px]'
-  const pad = tight ? 'px-[8px]' : 'px-[12px]'
+  else if (many && !centered) size = 'text-[14.5px]'
+  const pad = tight || (many && !centered) ? 'px-[8px]' : 'px-[12px]'
   return (
-    <ul className={centered ? 'flex flex-wrap items-center justify-center' : 'flex items-center'}>
+    <ul className={centered ? 'flex flex-wrap items-center justify-center' : many ? 'flex flex-wrap items-center justify-end' : 'flex items-center'}>
       <li>
         <Link prefetch={false}
           href="/news"
