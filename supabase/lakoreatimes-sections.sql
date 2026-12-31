@@ -65,3 +65,14 @@ from (values
 ('lkt-ads','업소 및 서비스 광고',1005,null,'events-classifieds')
 ) as v(slug, name, so, descr, parent)
 where not exists (select 1 from categories c where c.outlet_id='72bb5531-db9f-4361-866f-b7ec35326ca6' and c.slug=v.slug);
+
+-- 추가(대표 요청): EDITOR'S PICK | 편집국 추천 — 맨 앞, 하위 3항목
+insert into categories (outlet_id, name, slug, sort_order, description, parent_slug)
+select '72bb5531-db9f-4361-866f-b7ec35326ca6', v.name, v.slug, v.so, v.descr, v.parent
+from (values
+('editors-pick','편집국 추천',50,'EDITOR''S PICK',null),
+('lkt-must-read','이번 주 반드시 읽어야 할 기사',51,null,'editors-pick'),
+('lkt-expert-special','전문가 특별 기고',52,null,'editors-pick'),
+('lkt-weekly-economy','주간 경제 분석',53,null,'editors-pick')
+) as v(slug, name, so, descr, parent)
+where not exists (select 1 from categories c where c.outlet_id='72bb5531-db9f-4361-866f-b7ec35326ca6' and c.slug=v.slug);
